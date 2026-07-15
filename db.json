@@ -1,0 +1,7 @@
+{
+  "tasks": [
+    { "id": 1, "title": "Настроить проект", "status": "done", "priority": "low" },
+    { "id": 2, "title": "Сделать компонент TaskCard", "status": "in-progress", "priority": "high" },
+    { "id": 3, "title": "Подключить Pinia", "status": "todo", "priority": "medium" }
+  ]
+}

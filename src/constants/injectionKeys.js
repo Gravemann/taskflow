@@ -1,0 +1,1 @@
+export const TasksKey = Symbol('tasksKey')
