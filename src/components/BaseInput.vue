@@ -1,18 +1,20 @@
-<script setup>
+<script setup lang="ts">
 import { ref, useAttrs } from 'vue';
 
-const model = defineModel()
+const model = defineModel<string | number>()
 
-defineProps(['placeholder'])
+defineProps<{
+    placeholder?: string
+}>()
 
 defineOptions({ inheritAttrs: false })
 
 const attrs = useAttrs()
 
-const inputRef = ref(null)
+const inputRef = ref<HTMLInputElement | null>(null)
 
 function focus() {
-    inputRef.value.focus()
+    inputRef.value?.focus()
 }
 
 defineExpose({ focus })

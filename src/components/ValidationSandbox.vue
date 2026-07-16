@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { toTypedSchema } from '@vee-validate/zod';
 import { useForm } from 'vee-validate';
 import z from 'zod';
@@ -35,13 +35,13 @@ const onSubmit = handleSubmit(async (values) => {
     console.log(values)
 })
 
-let lastCheckedEmail = null
-let lastCheckedResult = null
+let lastCheckedEmail: string | null = null
+let lastCheckedResult: boolean | null = null
 let latestCallId = 0
 
-async function checkEmailAvailable(email) {
+async function checkEmailAvailable(email: string): Promise<boolean> {
 
-    if (email === lastCheckedEmail) return lastCheckedResult
+    if (email === lastCheckedEmail) return lastCheckedResult ?? true
 
     const callId = ++latestCallId
     await new Promise((resolve) => setTimeout(resolve, 500))

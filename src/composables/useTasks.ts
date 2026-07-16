@@ -1,5 +1,6 @@
 import { ref, computed, watch } from 'vue'
 import { useApi } from './useApi'
+import type { Task } from '@/types/task'
 
 
 export function useTasks() {
@@ -10,7 +11,7 @@ export function useTasks() {
         execute
     } = useApi('/tasks')
 
-    const tasks = ref([])
+    const tasks = ref<Task[]>([])
 
     watch(tasks, () => {
         console.log('Tasks updated:', tasks.value.length)

@@ -1,10 +1,21 @@
-<script setup>
+<script setup lang="ts">
 defineOptions({
     name: 'BaseModal',
     inheritAttrs: false
 })
-defineProps(['isOpen'])
-const emit = defineEmits(['close'])
+defineProps<{
+    isOpen: boolean
+}>()
+
+const emit = defineEmits<{
+    close: []
+}>()
+
+defineSlots<{
+    header?(): any,
+    default(): any,
+    footer?(): any
+}>()
 
 function closeModal() {
     emit('close')

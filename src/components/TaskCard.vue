@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -7,28 +7,17 @@ defineOptions({
     name: 'TaskCard',
     inheritAttrs: false
 })
-const props = defineProps({
-    id: {
-        type: Number,
-        required: true
-    },
-    title: {
-        type: String,
-        required: true
-    },
-    status: {
-        type: String,
-        required: true,
-        validator: (value) => ['todo', 'in-progress', 'done'].includes(value)
-    },
-    priority: {
-        type: String,
-        required: true,
-        validator: (value) => ['low', 'high', 'medium'].includes(value)
-    }
-})
+const props = defineProps<{
+    id: number,
+    title: string,
+    status: TaskStatus,
+    priority: TaskPriority
+}>()
 
-const emit = defineEmits(['toggle-status', 'delete'])
+const emit = defineEmits<{
+    'toggle-status': [id: number],
+    'delete': [id: number]
+}>()
 
 function handleDelete() {
     emit('delete', props.id)

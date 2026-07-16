@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { defineAsyncComponent, inject, ref, useTemplateRef } from 'vue'
 import TaskCard from '@/components/TaskCard.vue'
 import BaseModal from '@/components/BaseModal.vue'
@@ -25,7 +25,7 @@ const {
 
 const newTaskTitle = ref('')
 const testText = ref('')
-const baseInputRef = useTemplateRef('baseInputRef')
+const baseInputRef = useTemplateRef<InstanceType<typeof BaseInput>>('baseInputRef')
 
 const TaskAnalytics = defineAsyncComponent(() => import('@/components/TaskAnalytics.vue'))
 
