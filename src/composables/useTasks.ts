@@ -9,7 +9,7 @@ export function useTasks() {
         error,
         isLoading,
         execute
-    } = useApi('/tasks')
+    } = useApi<Task[]>('/tasks')
 
     const tasks = ref<Task[]>([])
 
@@ -46,14 +46,14 @@ export function useTasks() {
         get() {
             return tasks.value.every(t => t.status === 'done')
         },
-        set(value) {
+        set(value: boolean) {
             tasks.value.forEach(t => {
                 t.status = value ? 'done' : 'todo'
             })
         }
     })
 
-    function addTask(title) {
+    function addTask(title: string) {
         if (!title) return
         tasks.value.push({
             id: Date.now(),
@@ -63,14 +63,14 @@ export function useTasks() {
         })
     }
 
-    function toggleStatus(taskId) {
+    function toggleStatus(taskId: number) {
         const task = tasks.value.find((t) => t.id === taskId)
         if (task) {
             task.status = task.status === 'done' ? 'todo' : 'done'
         }
     }
 
-    function onDelete(taskId) {
+    function onDelete(taskId: number) {
         tasks.value = tasks.value.filter(t => t.id !== taskId)
     }
 

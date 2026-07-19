@@ -55,8 +55,6 @@ async function checkEmailAvailable(email: string): Promise<boolean> {
     lastCheckedResult = result
     return result
 }
-
-
 </script>
 
 <template>

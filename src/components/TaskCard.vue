@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { TaskPriority, TaskStatus } from '@/types/task';
 import { useRouter } from 'vue-router'
 
 const router = useRouter()

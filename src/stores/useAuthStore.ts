@@ -2,18 +2,16 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref(null)
-  const user = ref(null)
-  const lastLoginAt = ref(null)
+  const token = ref<string | null>(null)
+  const user = ref<{ name: string } | null>(null)
+  const lastLoginAt = ref<Date | null>(null)
 
   const isAuthenticated = computed(() => Boolean(token.value))
 
-  async function login(credentials) {
-    this.$patch({
-      token: 'fake-jwt-token',
-      user: { name: 'Timur' },
-      lastLoginAt: new Date()
-    })
+  async function login(credentials: { email: string, password: string }) {
+    token: 'fake-jwt-token'
+    user: { name: 'Timur' }
+    lastLoginAt: new Date()
   }
 
   function logout() {
