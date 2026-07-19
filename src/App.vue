@@ -1,7 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import { provide, readonly, onMounted } from 'vue'
-import { useTasks } from '@/composables/useTasks.js'
-import { TasksKey } from '@/constants/injectionKeys.js'
+import { useTasks } from '@/composables/useTasks.ts'
+import { TasksKey } from '@/constants/injectionKeys.ts'
 import { useAuthStore } from '@/stores/useAuthStore'
 
 const {
@@ -29,7 +29,7 @@ provide(TasksKey, {
 })
 
 const authStore = useAuthStore()
-authStore.login({ email: 'test@test.com' })
+authStore.login({ email: 'test@test.com', password: 'iamthewheel91' })
 
 onMounted(() => {
   fetchTasks()

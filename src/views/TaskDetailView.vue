@@ -1,10 +1,10 @@
-<script setup>
-import { inject, computed } from 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { TasksKey } from '@/constants/injectionKeys.js'
+import { useTasksContext } from '@/constants/injectionKeys'
 
 const route = useRoute()
-const { tasks } = inject(TasksKey)
+const { tasks } = useTasksContext()
 
 const task = computed(() =>
     tasks.value.find(t => t.id === Number(route.params.id))

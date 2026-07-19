@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { defineAsyncComponent, inject, ref, useTemplateRef } from 'vue'
+import { defineAsyncComponent, ref, useTemplateRef } from 'vue'
 import TaskCard from '@/components/TaskCard.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import BaseInput from '@/components/BaseInput.vue'
-import { useModal } from '@/composables/useModal.js'
-import { TasksKey } from '@/constants/injectionKeys.js'
+import { useModal } from '@/composables/useModal.ts'
+import { useTasksContext } from '@/constants/injectionKeys.ts'
 import ValidationSandbox from '@/components/ValidationSandbox.vue'
 
 const {
@@ -15,7 +15,7 @@ const {
     addTask: addTaskToList,
     toggleStatus,
     onDelete
-} = inject(TasksKey)
+} = useTasksContext()
 
 const {
     isModalOpen,
