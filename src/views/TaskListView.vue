@@ -5,7 +5,6 @@ import BaseModal from '@/components/BaseModal.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { useModal } from '@/composables/useModal.ts'
 import { useTasksContext } from '@/constants/injectionKeys.ts'
-import ValidationSandbox from '@/components/ValidationSandbox.vue'
 
 const {
     isLoading,
@@ -90,7 +89,6 @@ function addTask() {
         </template>
     </BaseModal>
 
-    <ValidationSandbox />
 </template>
 
 <style scoped>

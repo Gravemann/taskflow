@@ -3,7 +3,7 @@
 </script>
 
 <template>
-    <p>Analytics is loaded</p>
+    <p>Analytics is loading</p>
 </template>
 
 <style scoped>

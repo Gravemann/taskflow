@@ -3,14 +3,16 @@ import type { ApiError } from "@/types/api"
 import axios from "axios"
 import { ref, toValue, type Ref } from "vue"
 
-export function useApi<T>(url: string | Ref<string>) {
+type HttpMethod = 'get' | 'post' | 'patch' | 'delete'
+
+export function useApi<T>(url: string | Ref<string>, method: HttpMethod = 'get') {
     const data = ref<T | null>(null)
     const error = ref<ApiError | null>(null)
     const isLoading = ref(false)
 
     let controller: AbortController | null = null
 
-    async function execute() {
+    async function execute(payload?: unknown) {
 
         if (controller) {
             controller.abort()
@@ -23,7 +25,10 @@ export function useApi<T>(url: string | Ref<string>) {
         error.value = null
 
         try {
-            const response = await api.get(toValue(url), {
+            const response = await api.request({
+                url: toValue(url),
+                method,
+                data: payload,
                 signal: currentController.signal
             })
             data.value = response.data

@@ -1,5 +1,16 @@
+import { useApi } from '@/composables/useApi'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+
+interface LoginResponse {
+  token: string
+  user: { name: string }
+}
+
+interface LoginCredentials {
+  email: string
+  password: string
+}
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(null)
@@ -8,10 +19,19 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => Boolean(token.value))
 
-  async function login(credentials: { email: string, password: string }) {
-    token: 'fake-jwt-token'
-    user: { name: 'Timur' }
-    lastLoginAt: new Date()
+  const { data: loginData, error: loginError, isLoading, execute: executeLogin } = useApi<LoginResponse>('/login', 'post')
+
+  async function login(credentials: LoginCredentials) {
+    
+    await executeLogin(credentials)
+
+    if (loginError.value) throw loginError.value
+
+    if (loginData.value) {
+      token.value = loginData.value.token
+      user.value = loginData.value.user
+      lastLoginAt.value = new Date()
+    }
   }
 
   function logout() {
@@ -19,7 +39,7 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
   }
 
-  return { token, user, lastLoginAt, isAuthenticated, login, logout }
+  return { token, user, lastLoginAt, isAuthenticated, isLoading, login, logout }
 }, {
   persist: true
 })

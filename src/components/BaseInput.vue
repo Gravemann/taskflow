@@ -3,9 +3,12 @@ import { ref, useAttrs } from 'vue';
 
 const model = defineModel<string | number>()
 
-defineProps<{
+const props = withDefaults(defineProps<{
     placeholder?: string
-}>()
+}>(), {
+    placeholder: 'Enter text...'
+})
+    
 
 defineOptions({ inheritAttrs: false })
 
