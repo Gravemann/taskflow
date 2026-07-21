@@ -1,3 +1,4 @@
+import { useApi } from '@/composables/useApi'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
@@ -8,12 +9,18 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => Boolean(token.value))
 
+  const { data: loginData, error: loginError, isLoading, execute } = useApi('/login', 'post')
+
   async function login(credentials) {
-    this.$patch({
-      token: 'fake-jwt-token',
-      user: { name: 'Timur' },
-      lastLoginAt: new Date()
-    })
+      await execute(credentials)
+
+      if (loginError.value) throw loginError.value
+
+      if (loginData.value) {
+        token.value = loginData.value.token
+        user.value = loginData.value.user
+        lastLoginAt.value = new Date()
+      }
   }
 
   function logout() {

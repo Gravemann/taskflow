@@ -2,14 +2,14 @@ import api from "@/api/client"
 import axios from "axios"
 import { ref, toValue } from "vue"
 
-export function useApi(url) {
+export function useApi(url, method = 'get') {
     const data = ref(null)
     const error = ref(null)
     const isLoading = ref(false)
 
     let controller = null
 
-    async function execute() {
+    async function execute(payload) {
 
         if (controller) {
             controller.abort()
@@ -22,7 +22,10 @@ export function useApi(url) {
         error.value = null
 
         try {
-            const response = await api.get(toValue(url), {
+            const response = await api.request({
+                url: toValue(url),
+                method,
+                data: payload,
                 signal: currentController.signal
             })
             data.value = response.data

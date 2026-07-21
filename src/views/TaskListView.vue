@@ -1,5 +1,5 @@
 <script setup>
-import { defineAsyncComponent, inject, ref, useTemplateRef } from 'vue'
+import { defineAsyncComponent, inject, onMounted, ref, useTemplateRef } from 'vue'
 import TaskCard from '@/components/TaskCard.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import BaseInput from '@/components/BaseInput.vue'
@@ -14,7 +14,8 @@ const {
     allTasksDone,
     addTask: addTaskToList,
     toggleStatus,
-    onDelete
+    onDelete,
+    fetchTasks
 } = inject(TasksKey)
 
 const {
@@ -33,6 +34,10 @@ function addTask() {
     addTaskToList(newTaskTitle.value)
     newTaskTitle.value = ''
 }
+
+onMounted(() => {
+    fetchTasks()
+}) 
 </script>
 
 <template>
@@ -89,8 +94,6 @@ function addTask() {
             <button @click="closeModal" class="task-button" style="padding: 8px 16px;">Close the modal</button>
         </template>
     </BaseModal>
-
-    <ValidationSandbox />
 </template>
 
 <style scoped>

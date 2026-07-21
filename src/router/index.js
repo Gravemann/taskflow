@@ -1,8 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
-  { path: '/', name: 'task-list', component: () => import('@/views/TaskListView.vue') },
-  { path: '/tasks/:id', name: 'task-detail', component: () => import('@/views/TaskDetailView.vue') },
+  { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue') },
+  { path: '/', name: 'task-list', component: () => import('@/views/TaskListView.vue'), meta: { requiresAuth: true }},
+  { path: '/tasks/:id', name: 'task-detail', component: () => import('@/views/TaskDetailView.vue'), meta: { requiresAuth: true } },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') }
 ]
 
