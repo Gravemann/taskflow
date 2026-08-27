@@ -12,23 +12,23 @@ const task = computed(() =>
 </script>
 
 <template>
-    <div v-if="task" class="task-detail-card">
-        <h2 class="task-title">{{ task.title }}</h2>
+    <div v-if="task" class="task-detail-card" data-test="task-detail-card">
+        <h2 class="task-title" data-test="task-title">{{ task.title }}</h2>
 
         <div class="task-meta">
             <span class="meta-label">Status:</span>
-            <span class="meta-value" :class="`status-${task.status}`">
+            <span class="meta-value" :class="`status-${task.status}`" data-test="task-status">
                 {{ task.status }}
             </span>
         </div>
 
         <div class="task-meta">
             <span class="meta-label">Priority:</span>
-            <span class="meta-value">{{ task.priority }}</span>
+            <span class="meta-value" data-test="task-priority">{{ task.priority }}</span>
         </div>
     </div>
 
-    <p v-else class="not-found-text">Task not found.</p>
+    <p v-else class="not-found-text" data-test="not-found-text">Task not found.</p>
 
     <router-link :to="{ name: 'task-list' }" class="back-link">← Back to list</router-link>
 </template>

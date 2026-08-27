@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref, useTemplateRef } from 'vue'
+import { defineAsyncComponent, onMounted, ref, useTemplateRef } from 'vue'
 import TaskCard from '@/components/TaskCard.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import BaseInput from '@/components/BaseInput.vue'
@@ -13,7 +13,8 @@ const {
     allTasksDone,
     addTask: addTaskToList,
     toggleStatus,
-    onDelete
+    onDelete,
+    fetchTasks
 } = useTasksContext()
 
 const {
@@ -32,6 +33,11 @@ function addTask() {
     addTaskToList(newTaskTitle.value)
     newTaskTitle.value = ''
 }
+
+onMounted(() => {
+    fetchTasks()
+})
+
 </script>
 
 <template>
@@ -40,7 +46,7 @@ function addTask() {
             :priority="task.priority" @toggle-status="toggleStatus" @delete="onDelete" />
     </TransitionGroup>
 
-    <p v-else class="loading-text">Tasks are loading</p>
+    <p v-else class="loading-text" data-test="loading-text">Tasks are loading</p>
 
     <div class="task-stats">
         <div class="stat-item total">Total: <span>{{ taskStats.total }}</span></div>
@@ -51,32 +57,32 @@ function addTask() {
 
     <div class="toggle-all-container" v-if="sortedTasks.length > 0">
         <label class="checkbox-label">
-            <input type="checkbox" v-model="allTasksDone" class="checkbox-input" />
+            <input type="checkbox" v-model="allTasksDone" class="checkbox-input" data-test="mark-all-checkbox" />
             <span class="checkbox-text">Mark all tasks as 'done'</span>
         </label>
     </div>
 
-    <form @submit.prevent="addTask" class="task-form">
+    <form @submit.prevent="addTask" class="task-form" data-test="task-form">
         <textarea v-model.trim="newTaskTitle" type="text" placeholder="Enter the task (Ctrl + Enter)"
-            class="task-textarea" @keydown.ctrl.enter="addTask" />
+            class="task-textarea" data-test="task-textarea" @keydown.ctrl.enter="addTask" />
         <button type="submit" class="task-button">Add task</button>
     </form>
 
-    <BaseInput ref="baseInputRef" v-model="testText" placeholder="V-model test" />
+    <BaseInput ref="baseInputRef" v-model="testText" placeholder="V-model test" data-test="preview-input" />
     <div class="preview-box">
         <span class="preview-label">Live Preview:</span>
-        <p class="preview-text">{{ testText || 'Enter your text here' }}</p>
+        <p class="preview-text" data-test="preview-text">{{ testText || 'Enter your text here' }}</p>
     </div>
 
-    <button class="btn-focus" @click="baseInputRef?.focus()">
+    <button class="btn-focus" data-test="focus-button" @click="baseInputRef?.focus()">
         🎯 Focus Input Field
     </button>
 
-    <button class="btn-trigger-modal" @click="openModal">Open modal window</button>
+    <button class="btn-trigger-modal" data-test="trigger-modal-button" @click="openModal">Open modal window</button>
 
     <BaseModal :is-open="isModalOpen" @close="closeModal">
         <template #header>
-            <h3>Test</h3>
+            <h3 data-test="modal-title">Test</h3>
         </template>
             <Suspense>
                 <template #default>
@@ -85,7 +91,7 @@ function addTask() {
                 <template #fallback>Loading...</template>
             </Suspense>
         <template #footer>
-            <button @click="closeModal" class="task-button" style="padding: 8px 16px;">Close the modal</button>
+            <button @click="closeModal" class="task-button" data-test="modal-close-footer" style="padding: 8px 16px;">Close the modal</button>
         </template>
     </BaseModal>
 

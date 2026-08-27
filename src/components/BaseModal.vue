@@ -25,20 +25,20 @@ function closeModal() {
 <template>
     <Teleport to="body">
         <Transition name="fade">
-            <div v-if="isOpen" class="modal-overlay" @click.self="closeModal">
-                <div class="modal-box">
+            <div v-if="isOpen" class="modal-overlay" data-test="modal-overlay" @click.self="closeModal">
+                <div class="modal-box" data-test="modal-box">
 
-                    <button class="btn-close-x" @click="closeModal">✕</button>
+                    <button class="btn-close-x" data-test="modal-close" @click="closeModal">✕</button>
 
-                    <header v-if="$slots.header" class="modal-header">
+                    <header v-if="$slots.header" class="modal-header" data-test="modal-header">
                         <slot name="header"></slot>
                     </header>
 
-                    <main class="modal-body">
+                    <main class="modal-body" data-test="modal-body">
                         <slot></slot>
                     </main>
 
-                    <footer v-if="$slots.footer" class="modal-footer">
+                    <footer v-if="$slots.footer" class="modal-footer" data-test="modal-footer">
                         <slot name="footer"></slot>
                     </footer>
                 </div>

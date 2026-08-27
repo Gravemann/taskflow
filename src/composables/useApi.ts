@@ -46,7 +46,7 @@ export function useApi<T>(url: string | Ref<string>, method: HttpMethod = 'get')
                 } else if (e.response.status === 422) {
                     error.value = { type: 'validation', message: e.response.data.message, fields: e.response.data.errors }
                 } else {
-                    error.value = { type: 'client', message: e.response.data.message || 'Unexcpected error occured' }
+                    error.value = { type: 'client', message: e.response.data.message || 'Unexpected error occured' }
                 }
             }
         } finally {
