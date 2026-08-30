@@ -35,14 +35,16 @@ export function useApi(url, method = 'get') {
                 return
             }
 
-            if (!e.response) {
-                error.value = { type: 'network', message: 'Check your internet connection' }
-            } else if (e.response.status >= 500) {
-                error.value = { type: 'server', message: 'Server is currently unavailable, please try later' }
-            } else if (e.response.status === 422) {
-                error.value = { type: 'validation', message: e.response.data.message, fields: e.response.data.errors }
-            } else {
-                error.value = { type: 'client', message: e.response.data.message || 'Unexcpected error occured' }
+            if (axios.isAxiosError(e)) {
+                if (!e.response) {
+                    error.value = { type: 'network', message: 'Check your internet connection' }
+                } else if (e.response.status >= 500) {
+                    error.value = { type: 'server', message: 'Server is currently unavailable, please try later' }
+                } else if (e.response.status === 422) {
+                    error.value = { type: 'validation', message: e.response.data.message, fields: e.response.data.errors }
+                } else {
+                    error.value = { type: 'client', message: e.response.data.message || 'Unexpected error occured' }
+                }
             }
         } finally {
             if (!currentController.signal.aborted) {

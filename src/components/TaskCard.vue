@@ -44,16 +44,16 @@ function goToDetail() {
 </script>
 
 <template>
-    <li class="task-card" :class="`priority-${priority}`" @click="goToDetail">
-        <span class="task-title" :class="{ 'is-done': status === 'done' }">
+    <li class="task-card" data-test="task-card" :class="`priority-${priority}`" @click="goToDetail">
+        <span class="task-title" data-test="task-title" :class="{ 'is-done': status === 'done' }">
             {{ title }} - {{ priority }}
         </span>
         <div class="task-actions">
-            <button class="btn-status" :class="{ 'btn-status-done': status === 'done' }" @click.stop="toggleStatus">
+            <button class="btn-status" data-test="btn-status" :class="{ 'btn-status-done': status === 'done' }" @click.stop="toggleStatus">
                 ✓
             </button>
 
-            <button class="btn-delete" @click.stop="handleDelete">
+            <button class="btn-delete" data-test="btn-delete" @click.stop="handleDelete">
                 Delete
             </button>
         </div>

@@ -3,7 +3,12 @@ import { ref, useAttrs } from 'vue';
 
 const model = defineModel()
 
-defineProps(['placeholder'])
+const props = defineProps({
+    placeholder: {
+        type: String,
+        default: 'Enter text...'
+    }
+})
 
 defineOptions({ inheritAttrs: false })
 
@@ -12,7 +17,7 @@ const attrs = useAttrs()
 const inputRef = ref(null)
 
 function focus() {
-    inputRef.value.focus()
+    inputRef.value?.focus()
 }
 
 defineExpose({ focus })

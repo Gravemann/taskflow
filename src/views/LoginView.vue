@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { useRouter } from 'vue-router'
 import BaseInput from '@/components/BaseInput.vue'
 import { useAuthStore } from '@/stores/useAuthStore'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -24,13 +24,37 @@ const schema = z.object({
 const validationSchema = toTypedSchema(schema)
 
 const { defineField, errors, handleSubmit, isSubmitting, setFieldError } = useForm({
-    validationSchema
+    validationSchema,
+    initialValues: {
+      email: '',
+      password: ''
+    }
 })
 
-const [email, emailAttrs] = defineField('email')
-const [password, passwordAttrs] = defineField('password')
+const [email, emailAttrs] = defineField('email', {
+  validateOnModelUpdate: false,
+  validateOnBlur: true,
+  validateOnInput: false
+})
+const [password, passwordAttrs] = defineField('password', {
+  validateOnModelUpdate: false,
+  validateOnBlur: true,
+  validateOnInput: false
+})
 
 const formFields = ['email', 'password']
+
+watch(email, () => {
+  if (errors.value.email) {
+    setFieldError('email', undefined)
+  }
+})
+
+watch(password, () => {
+  if (errors.value.password) {
+    setFieldError('password', undefined)
+  }
+})
 
 const onSubmit = handleSubmit(async (values) => {
     try {
@@ -53,17 +77,18 @@ const onSubmit = handleSubmit(async (values) => {
         <div class="login-card">
             <h3 class="login-title">Login</h3>
 
-            <form @submit.prevent="onSubmit" class="login-form">
+            <form @submit.prevent="onSubmit" class="login-form" data-test="login-form">
                 <div class="form-group">
                     <BaseInput 
                         v-model.trim="email" 
-                        type="email" 
+                        type="email"
+                        data-test="email" 
                         @blur="emailAttrs.onBlur" 
                         placeholder="Email"
                         :class="{ 'is-invalid': errors.email }" 
                     />
                     <transition name="fade">
-                        <span v-if="errors.email" style="color: red;">
+                        <span v-if="errors.email" style="color: red;" data-test="email-error">
                             {{ errors.email }}
                         </span>
                     </transition>
@@ -73,14 +98,16 @@ const onSubmit = handleSubmit(async (values) => {
                     <div class="password-wrapper">
                         <BaseInput v-model="password" 
                             :type="showPassword ? 'text' : 'password'"
+                            data-test="password"
                             @blur="passwordAttrs.onBlur" 
                             placeholder="Password"
-                            :class="{ 'is-invalid': errors.email }" 
+                            :class="{ 'is-invalid': errors.password }" 
                         />
 
                         <button 
                             type="button" 
-                            class="btn-toggle-password" 
+                            class="btn-toggle-password"
+                            data-test="toggle-password" 
                             @click="togglePasswordVisibility"
                             :title="showPassword ? 'Hide password' : 'Show password'" tabindex="-1">
                             <!-- Иконка: Глаз открыт (когда пароль виден) -->
@@ -100,13 +127,13 @@ const onSubmit = handleSubmit(async (values) => {
                     </div>
 
                     <transition name="fade">
-                        <span v-if="errors.password" style="color: red;">
+                        <span v-if="errors.password" style="color: red;" data-test="password-error">
                             {{ errors.password }}
                         </span>
                     </transition>
                 </div>
 
-                <button type="submit" :disabled="isSubmitting" class="btn-submit">
+                <button type="submit" :disabled="isSubmitting" class="btn-submit" data-test="submit-button">
                     <span v-if="isSubmitting" class="spinner"></span>
                     {{ isSubmitting ? 'Logging in...' : 'Login' }}
                 </button>
