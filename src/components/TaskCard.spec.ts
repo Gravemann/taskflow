@@ -1,3 +1,4 @@
+import { beforeEach } from "node:test";
 import TaskCard from "./TaskCard.vue";
 import { mount } from "@vue/test-utils";
 
@@ -8,6 +9,10 @@ vi.mock('vue-router', () => ({
         push: mockPush
     })
 }))
+
+beforeEach(() => {
+    mockPush.mockClear()
+})
 
 describe('TaskCard', () => {
     it('checks that card correctly appears in DOM with valid title and priority', () => {
