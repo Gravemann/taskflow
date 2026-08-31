@@ -81,7 +81,7 @@ onMounted(() => {
 
     <BaseModal :is-open="isModalOpen" @close="closeModal">
         <template #header>
-            <h3>Test</h3>
+            <h3 data-test="modal-title">Test</h3>
         </template>
             <Suspense>
                 <template #default>
