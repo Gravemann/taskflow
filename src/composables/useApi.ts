@@ -13,7 +13,6 @@ export function useApi<T>(url: string | Ref<string>, method: HttpMethod = 'get')
     let controller: AbortController | null = null
 
     async function execute(payload?: unknown) {
-
         if (controller) {
             controller.abort()
         }
@@ -31,7 +30,10 @@ export function useApi<T>(url: string | Ref<string>, method: HttpMethod = 'get')
                 data: payload,
                 signal: currentController.signal
             })
-            data.value = response.data
+
+            if (!currentController.signal.aborted && controller === currentController) {
+                data.value = response.data
+            }
         } catch (e) {
             if (axios.isCancel(e)) {
                 console.log('Previous request was successfully cancelled by the user')

@@ -1,12 +1,9 @@
 import api from "@/api/client"
 import { createApp } from "vue"
 import { useApi } from "./useApi"
-
-vi.mock('@/api/client', () => ({
-    default: {
-        request: vi.fn()
-    }
-}))
+import { server } from "@/mocks/server"
+import { delay, http, HttpResponse } from "msw"
+import { createPinia, setActivePinia } from "pinia"
 
 export function withSetup<T>(composable: () => T): [T, ReturnType<typeof createApp>] {
     let result!: T
@@ -23,49 +20,80 @@ export function withSetup<T>(composable: () => T): [T, ReturnType<typeof createA
     return [result, app]
 }
 
+beforeEach(() => {
+    setActivePinia(createPinia())
+})
+
+function cancelableDelay(ms: number, signal?: AbortSignal) {
+    return new Promise<void>((resolve, reject) => {
+        if (signal?.aborted) {
+            return reject(new DOMException('Aborted', 'AbortError'))
+        }
+
+        const timer = setTimeout(() => resolve(), ms)
+
+        signal?.addEventListener('abort', () => {
+            clearTimeout(timer)
+            reject(new DOMException('Aborted', 'AbortError'))
+        }, { once: true })
+    })
+}
+
+
 it('checks if request is successfull', async () => {
-    vi.mocked(api.request).mockResolvedValueOnce({ data: { id: 1, title: 'Test' } })
+    server.use(
+        http.get('*/tasks', () => {
+            return HttpResponse.json([{ id: 1, title: 'Test' }])
+        })
+    )
 
     const [api_] = withSetup(() => useApi('/tasks', 'get'))
 
     await api_.execute()
 
-    expect(api_.data.value).toEqual({ id: 1, title: 'Test' })
+    expect(api_.data.value).toEqual([{ id: 1, title: 'Test' }])
     expect(api_.error.value).toBe(null)
     expect(api_.isLoading.value).toBe(false)
 })
 
 it('checks if it is a network error', async () => {
-    vi.mocked(api.request).mockRejectedValueOnce({ isAxiosError: true })
+    server.use(
+        http.get('*/tasks', () => {
+            return HttpResponse.error()
+        })
+    )
 
     const [api_] = withSetup(() => useApi('/tasks', 'get'))
 
     await api_.execute()
 
     expect(api_.error.value).toEqual({ type: 'network', message: 'Check your internet connection' })
+    expect(api_.data.value).toBe(null)
+    expect(api_.isLoading.value).toBe(false)
 })
 
 it('checks if it is a server error', async () => {
-    vi.mocked(api.request).mockRejectedValueOnce({ isAxiosError: true, response: { status: 522 } })
+    server.use(
+        http.get('*/tasks', () => {
+            return HttpResponse.json({}, { status: 500 })
+        })
+    )
 
     const [api_] = withSetup(() => useApi('/tasks', 'get'))
 
     await api_.execute()
 
     expect(api_.error.value).toEqual({ type: 'server', message: 'Server is currently unavailable, please try later' })
+    expect(api_.data.value).toBe(null)
+    expect(api_.isLoading.value).toBe(false)
 })
 
 it('checks if it is a validation error', async () => {
-    vi.mocked(api.request).mockRejectedValueOnce({ 
-        isAxiosError: true, 
-        response: { 
-            status: 422,
-            data: {
-                message: 'Validation failed',
-                errors: { email: ['Email is required'] }
-            }
-         }
-     })
+    server.use(
+        http.get('*/tasks', () => {
+            return HttpResponse.json({ message: 'Validation failed', errors: { email: ['Email is required'] } }, { status: 422 })
+        })
+    )
 
     const [api_] = withSetup(() => useApi('/tasks', 'get'))
 
@@ -75,15 +103,11 @@ it('checks if it is a validation error', async () => {
 })
 
 it('checks if it is a client error', async () => {
-    vi.mocked(api.request).mockRejectedValueOnce({
-        isAxiosError: true,
-        response: {
-            status: 404,
-            data: {
-                message: 'Client error'
-            }
-        }
-    })
+    server.use(
+        http.get('*/tasks', () => {
+            return HttpResponse.json({ message: 'Client error' }, { status: 404 })
+        })
+    )
 
     const [api_] = withSetup(() => useApi('/tasks', 'get'))
 
@@ -93,12 +117,11 @@ it('checks if it is a client error', async () => {
 })
 
 it('checks if is an error with default error message', async () => {
-    vi.mocked(api.request).mockRejectedValueOnce({
-        isAxiosError: true,
-        response: {
-            data: {} 
-        }
-    })
+    server.use(
+        http.get('*/tasks', () => {
+            return HttpResponse.json({}, { status: 400 })
+        })
+    )
 
     const [api_] = withSetup(() => useApi('/tasks', 'get'))
 
@@ -108,34 +131,51 @@ it('checks if is an error with default error message', async () => {
 })
 
 it('checks if AbortController is solving the race condition', async () => {
-    vi.mocked(api.request)
-      .mockImplementationOnce(() => new Promise((resolve) => setTimeout(resolve, 100)))
-      .mockResolvedValueOnce({ data: { id:2 } })
+    let callCount = 0
+
+    server.use(
+        http.get('*/tasks', async ({ request }) => {
+            callCount++
+            if (callCount === 1) {
+                await delay(100)
+                return HttpResponse.json({ id: 1 })
+            }
+            return HttpResponse.json({ id: 2 })
+        })
+    )
     
-    const [api_] = withSetup(() => useApi('tasks', 'get'))
+    const [api_] = withSetup(() => useApi('/tasks', 'get'))
 
     const firstRequest = api_.execute()
+    await new Promise((resolve) => setTimeout(resolve, 0))
     const secondRequest = api_.execute()
 
     await Promise.all([firstRequest, secondRequest])
 
-    expect(api_.data.value).toEqual({ id:2 })
+    expect(api_.data.value).toEqual({ id: 2 })
     expect(api_.error.value).toBe(null)
 })
 
 it('leaves data and error untouched when request is cancelled', async () => {
-    vi.mocked(api.request).mockRejectedValueOnce({
-        __CANCEL__: true,
-        name: 'CanceledError',
-        code: 'ERR_CANCELED',
-        message: 'canceled'
-    })
+    let callCount = 0
 
-    const [api_] = withSetup(() => useApi('tasks', 'get'))
+    server.use(
+        http.get('*/tasks', async ({ request }) => {
+            callCount++
+            await delay(100)
+            return HttpResponse.json({ id: callCount })
+        })
+    )
 
-    await api_.execute()
+    const [api_] = withSetup(() => useApi('/tasks', 'get'))
+    
+    const firstRequest = api_.execute()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    api_.execute()
+
+    await firstRequest
 
     expect(api_.data.value).toBe(null)
     expect(api_.error.value).toBe(null)
-    expect(api_.isLoading.value).toBe(false)
 })
