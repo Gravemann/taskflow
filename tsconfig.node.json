@@ -8,5 +8,5 @@
     "allowJs": true,
     "noEmit": true
   },
-  "include": ["vite.config.*"]
+  "include": ["vite.config.*", "playwright.config.ts", "e2e/**/*.ts"]
 }
