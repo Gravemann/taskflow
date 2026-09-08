@@ -14,6 +14,13 @@ export default defineConfig({
     testIdAttribute: 'data-test',
   },
 
+  expect: {
+    toHaveScreenshot: {
+      maxDiffPixels: 100,
+      animations: 'disabled',
+    },
+  },
+
   projects: [
     {
       name: 'setup',
@@ -21,19 +28,19 @@ export default defineConfig({
     },
     {
       name: 'chromium',
-      testIgnore: /login\.spec\.ts/,
+      testIgnore: [/login\.spec\.ts/, /visual\/.*\.spec\.ts/],
       use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/user.json' },
       dependencies: ['setup'],
     },
     {
       name: 'firefox',
-      testIgnore: /login\.spec\.ts/,
+      testIgnore: [/login\.spec\.ts/, /visual\/.*\.spec\.ts/],
       use: { ...devices['Desktop Firefox'], storageState: 'e2e/.auth/user.json' },
       dependencies: ['setup'],
     },
     {
       name: 'webkit',
-      testIgnore: /login\.spec\.ts/,
+      testIgnore: [/login\.spec\.ts/, /visual\/.*\.spec\.ts/],
       use: { ...devices['Desktop Safari'], storageState: 'e2e/.auth/user.json' },
       dependencies: ['setup'],
     },
@@ -41,6 +48,12 @@ export default defineConfig({
       name: 'chromium-unauthenticated',
       testMatch: /login\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'visual',
+      testMatch: /visual\/.*\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/user.json' },
+      dependencies: ['setup'],
     },
   ],
 
