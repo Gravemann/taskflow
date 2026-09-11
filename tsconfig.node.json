@@ -1,12 +1,12 @@
 {
-  "compilerOptions": {
-    "composite": true,
-    "skipLibCheck": true,
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "types": ["node"],
-    "allowJs": true,
-    "noEmit": true
-  },
-  "include": ["vite.config.*", "playwright.config.ts", "e2e/**/*.ts"]
+    "compilerOptions": {
+        "composite": true,
+        "skipLibCheck": true,
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "types": ["node"],
+        "allowJs": true,
+        "noEmit": true
+    },
+    "include": ["vite.config.*", "playwright.config.ts", "e2e/**/*.ts"]
 }

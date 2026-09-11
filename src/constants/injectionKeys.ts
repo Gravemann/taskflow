@@ -1,8 +1,8 @@
-import type { Task } from "@/types/task";
-import { inject, type ComputedRef, type DeepReadonly, type InjectionKey, type Ref } from "vue";
+import type { Task } from '@/types/task'
+import { inject, type ComputedRef, type DeepReadonly, type InjectionKey, type Ref } from 'vue'
 
 export interface TasksContext {
-    readonly tasks: DeepReadonly<Ref<Task[]>> 
+    readonly tasks: DeepReadonly<Ref<Task[]>>
     readonly isLoading: DeepReadonly<Ref<boolean>>
     taskStats: ComputedRef<{ total: number; done: number; inProgress: number; todo: number }>
     sortedTasks: ComputedRef<Task[]>

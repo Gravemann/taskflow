@@ -1,7 +1,7 @@
-import api from "@/api/client"
-import type { ApiError } from "@/types/api"
-import axios from "axios"
-import { ref, toValue, type Ref } from "vue"
+import api from '@/api/client'
+import type { ApiError } from '@/types/api'
+import axios from 'axios'
+import { ref, toValue, type Ref } from 'vue'
 
 type HttpMethod = 'get' | 'post' | 'patch' | 'delete'
 
@@ -28,7 +28,7 @@ export function useApi<T>(url: string | Ref<string>, method: HttpMethod = 'get')
                 url: toValue(url),
                 method,
                 data: payload,
-                signal: currentController.signal
+                signal: currentController.signal,
             })
 
             if (!currentController.signal.aborted && controller === currentController) {
@@ -44,11 +44,21 @@ export function useApi<T>(url: string | Ref<string>, method: HttpMethod = 'get')
                 if (!e.response) {
                     error.value = { type: 'network', message: 'Check your internet connection' }
                 } else if (e.response.status >= 500) {
-                    error.value = { type: 'server', message: 'Server is currently unavailable, please try later' }
+                    error.value = {
+                        type: 'server',
+                        message: 'Server is currently unavailable, please try later',
+                    }
                 } else if (e.response.status === 422) {
-                    error.value = { type: 'validation', message: e.response.data.message, fields: e.response.data.errors }
+                    error.value = {
+                        type: 'validation',
+                        message: e.response.data.message,
+                        fields: e.response.data.errors,
+                    }
                 } else {
-                    error.value = { type: 'client', message: e.response.data.message || 'Unexpected error occured' }
+                    error.value = {
+                        type: 'client',
+                        message: e.response.data.message || 'Unexpected error occured',
+                    }
                 }
             }
         } finally {

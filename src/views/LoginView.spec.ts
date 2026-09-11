@@ -1,22 +1,22 @@
-import { nextTick } from "vue"
-import LoginView from "./LoginView.vue"
-import { flushPromises, mount } from "@vue/test-utils"
+import { nextTick } from 'vue'
+import LoginView from './LoginView.vue'
+import { flushPromises, mount } from '@vue/test-utils'
 
 const mockPush = vi.fn()
 vi.mock('vue-router', () => ({
     useRouter: () => ({
-        push: mockPush
-    })
+        push: mockPush,
+    }),
 }))
 
 const mockLogin = vi.fn()
 vi.mock('@/stores/useAuthStore', () => ({
     useAuthStore: () => ({
-        login: mockLogin
-    })
+        login: mockLogin,
+    }),
 }))
 
-const waitForValidation = () => new Promise(resolve => setTimeout(resolve, 50))
+const waitForValidation = () => new Promise((resolve) => setTimeout(resolve, 50))
 
 describe('LoginView', () => {
     beforeEach(() => {
@@ -144,8 +144,8 @@ describe('LoginView', () => {
         mockLogin.mockRejectedValueOnce({
             type: 'validation',
             fields: {
-                email: ['These credentials do not match our records']
-            }
+                email: ['These credentials do not match our records'],
+            },
         })
 
         await wrapper.find('[data-test="email"]').setValue('graveman@gmail.com')
@@ -190,7 +190,7 @@ describe('LoginView', () => {
     it('ignores unknown fields in server validation error response', async () => {
         mockLogin.mockRejectedValueOnce({
             type: 'validation',
-            fields: { username: ['Some unexpected field error'] }
+            fields: { username: ['Some unexpected field error'] },
         })
 
         const wrapper = mount(LoginView)
@@ -206,7 +206,7 @@ describe('LoginView', () => {
     it('does not attempt to set field errors on non-validation errors', async () => {
         mockLogin.mockRejectedValueOnce({
             type: 'server',
-            message: 'Internal server error'
+            message: 'Internal server error',
         })
 
         const wrapper = mount(LoginView)

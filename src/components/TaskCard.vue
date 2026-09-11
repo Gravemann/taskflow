@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import type { TaskPriority, TaskStatus } from '@/types/task';
+import type { TaskPriority, TaskStatus } from '@/types/task'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
 defineOptions({
     name: 'TaskCard',
-    inheritAttrs: false
+    inheritAttrs: false,
 })
 const props = defineProps<{
-    id: number,
-    title: string,
-    status: TaskStatus,
+    id: number
+    title: string
+    status: TaskStatus
     priority: TaskPriority
 }>()
 
 const emit = defineEmits<{
-    'toggle-status': [id: number],
-    'delete': [id: number]
+    'toggle-status': [id: number]
+    delete: [id: number]
 }>()
 
 function handleDelete() {
@@ -39,7 +39,12 @@ function goToDetail() {
             {{ title }} - {{ priority }}
         </span>
         <div class="task-actions">
-            <button class="btn-status" data-test="btn-status" :class="{ 'btn-status-done': status === 'done' }" @click.stop="toggleStatus">
+            <button
+                class="btn-status"
+                data-test="btn-status"
+                :class="{ 'btn-status-done': status === 'done' }"
+                @click.stop="toggleStatus"
+            >
                 ✓
             </button>
 

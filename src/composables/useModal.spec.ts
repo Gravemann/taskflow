@@ -1,5 +1,5 @@
-import { createApp } from "vue";
-import { useModal } from "./useModal";
+import { createApp } from 'vue'
+import { useModal } from './useModal'
 
 export function withSetup<T>(composable: () => T): [T, ReturnType<typeof createApp>] {
     let result!: T
@@ -8,7 +8,7 @@ export function withSetup<T>(composable: () => T): [T, ReturnType<typeof createA
         setup() {
             result = composable()
             return () => {}
-        }
+        },
     })
 
     app.mount(document.createElement('div'))
@@ -49,4 +49,3 @@ it('should toggle modal state', () => {
 
     expect(modal.isModalOpen.value).toBe(true)
 })
-

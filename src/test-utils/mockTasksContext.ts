@@ -1,6 +1,6 @@
-import type { TasksContext } from "@/constants/injectionKeys";
-import type { Task } from "@/types/task";
-import { computed, ref } from "vue";
+import type { TasksContext } from '@/constants/injectionKeys'
+import type { Task } from '@/types/task'
+import { computed, ref } from 'vue'
 
 export function createMockTasksContext(overrides?: Partial<TasksContext>): TasksContext {
     const tasks = ref<Task[]>([])
@@ -14,7 +14,7 @@ export function createMockTasksContext(overrides?: Partial<TasksContext>): Tasks
         addTask: vi.fn(),
         toggleStatus: vi.fn(),
         onDelete: vi.fn(),
-        fetchTasks: vi.fn().mockResolvedValue(undefined)
+        fetchTasks: vi.fn().mockResolvedValue(undefined),
     }
 
     return { ...defaults, ...overrides }

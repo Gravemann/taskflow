@@ -1,11 +1,11 @@
-import { createPinia, setActivePinia } from "pinia"
-import { useAuthStore } from "./useAuthStore"
-import api from "@/api/client"
+import { createPinia, setActivePinia } from 'pinia'
+import { useAuthStore } from './useAuthStore'
+import api from '@/api/client'
 
 vi.mock('@/api/client', () => ({
     default: {
-        request: vi.fn()
-    }
+        request: vi.fn(),
+    },
 }))
 
 beforeEach(() => {
@@ -21,7 +21,9 @@ it('tests the intial state of the store', () => {
 })
 
 it('sets auth state on successful login', async () => {
-    vi.mocked(api.request).mockResolvedValueOnce({ data: { token: 'fake-jwt-token', user: { name: 'Timur' } } })
+    vi.mocked(api.request).mockResolvedValueOnce({
+        data: { token: 'fake-jwt-token', user: { name: 'Timur' } },
+    })
 
     const auth = useAuthStore()
 
@@ -41,12 +43,12 @@ it('throws error and leaves token/user value as null when login fails', async ()
             status: 422,
             data: {
                 message: 'Validation failed',
-                errors: { 
+                errors: {
                     email: 'Email error',
-                    password: 'Password error'
-                 }
-            }
-        }
+                    password: 'Password error',
+                },
+            },
+        },
     })
 
     const auth = useAuthStore()
@@ -54,7 +56,7 @@ it('throws error and leaves token/user value as null when login fails', async ()
     await expect(auth.login({ email: 'test@test.com', password: 'password123' })).rejects.toEqual({
         type: 'validation',
         message: 'Validation failed',
-        fields: { email: 'Email error', password: 'Password error' }
+        fields: { email: 'Email error', password: 'Password error' },
     })
     expect(auth.token).toBe(null)
     expect(auth.user).toBe(null)
@@ -62,7 +64,9 @@ it('throws error and leaves token/user value as null when login fails', async ()
 })
 
 it('clears token and user but preserves lastLoginAt on logout', async () => {
-    vi.mocked(api.request).mockResolvedValueOnce({ data: { token: 'jwt-fake-token', user: { name: 'Timur' } } })
+    vi.mocked(api.request).mockResolvedValueOnce({
+        data: { token: 'jwt-fake-token', user: { name: 'Timur' } },
+    })
 
     const auth = useAuthStore()
 
@@ -80,7 +84,7 @@ it('leaves auth state unchanged when request is cancelled', async () => {
         __CANCEL__: true,
         name: 'CanceledError',
         code: 'ERR_CANCELED',
-        message: 'canceled'
+        message: 'canceled',
     })
 
     const auth = useAuthStore()

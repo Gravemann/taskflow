@@ -1,17 +1,16 @@
-import { mount } from "@vue/test-utils"
-import { createPinia, setActivePinia } from "pinia"
-import App from "./App.vue"
-import { useAuthStore } from "@/stores/useAuthStore"
-import { RouterView } from "vue-router"
-import { defineComponent, inject, nextTick } from "vue"
-import { TasksKey, type TasksContext } from "@/constants/injectionKeys.ts"
+import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import App from './App.vue'
+import { useAuthStore } from '@/stores/useAuthStore'
+import { defineComponent, inject, nextTick } from 'vue'
+import { TasksKey, type TasksContext } from '@/constants/injectionKeys.ts'
 
 const mockPush = vi.fn()
-    vi.mock('vue-router', () => ({
-        useRouter: () => ({
-            push: mockPush
-        })
-    }))
+vi.mock('vue-router', () => ({
+    useRouter: () => ({
+        push: mockPush,
+    }),
+}))
 
 let injectedContext: TasksContext | undefined
 
@@ -19,7 +18,7 @@ const TasksInjectSpy = defineComponent({
     setup() {
         injectedContext = inject(TasksKey)
         return () => null
-    }
+    },
 })
 
 beforeEach(() => {
@@ -33,9 +32,9 @@ describe('App', () => {
         const wrapper = mount(App, {
             global: {
                 stubs: {
-                    RouterView: true
-                }
-            }
+                    RouterView: true,
+                },
+            },
         })
 
         const authStore = useAuthStore()
@@ -48,9 +47,9 @@ describe('App', () => {
         const wrapper = mount(App, {
             global: {
                 stubs: {
-                    RouterView: true
-                }
-            }
+                    RouterView: true,
+                },
+            },
         })
 
         const authStore = useAuthStore()
@@ -67,9 +66,9 @@ describe('App', () => {
         const wrapper = mount(App, {
             global: {
                 stubs: {
-                    RouterView: true
-                }
-            }
+                    RouterView: true,
+                },
+            },
         })
 
         const authStore = useAuthStore()
@@ -83,9 +82,9 @@ describe('App', () => {
         const wrapper = mount(App, {
             global: {
                 stubs: {
-                    RouterView: true
-                }
-            }
+                    RouterView: true,
+                },
+            },
         })
 
         const authStore = useAuthStore()
@@ -99,9 +98,9 @@ describe('App', () => {
         const wrapper = mount(App, {
             global: {
                 stubs: {
-                    RouterView: true
-                }
-            }
+                    RouterView: true,
+                },
+            },
         })
 
         const authStore = useAuthStore()
@@ -115,19 +114,24 @@ describe('App', () => {
     })
 
     it('provides tasks context accessible to child components', () => {
-        const wrapper = mount(App, {
+        mount(App, {
             global: {
                 stubs: {
-                    RouterView: TasksInjectSpy
-                } 
-            }
+                    RouterView: TasksInjectSpy,
+                },
+            },
         })
 
         expect(injectedContext).toBeDefined()
 
-        if(injectedContext) {
+        if (injectedContext) {
             expect(typeof injectedContext.addTask).toBe('function')
-            expect(injectedContext.taskStats.value).toEqual({ total: 0, done: 0, inProgress: 0, todo: 0 })
+            expect(injectedContext.taskStats.value).toEqual({
+                total: 0,
+                done: 0,
+                inProgress: 0,
+                todo: 0,
+            })
         }
     })
 })

@@ -1,15 +1,15 @@
-import { flushPromises, mount, shallowMount } from "@vue/test-utils";
-import TaskListView from "./TaskListView.vue";
-import { TasksKey } from "@/constants/injectionKeys";
-import { createMockTasksContext } from "@/test-utils/mockTasksContext";
-import { computed, defineComponent, nextTick, ref, Transition } from "vue";
-import TaskCard from "@/components/TaskCard.vue";
-import BaseModal from "@/components/BaseModal.vue";
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
+import TaskListView from './TaskListView.vue'
+import { TasksKey } from '@/constants/injectionKeys'
+import { createMockTasksContext } from '@/test-utils/mockTasksContext'
+import { computed, defineComponent, nextTick, ref } from 'vue'
+import TaskCard from '@/components/TaskCard.vue'
+import BaseModal from '@/components/BaseModal.vue'
 
 vi.mock('@/components/TaskAnalytics.vue', () => ({
     default: defineComponent({
-        template: '<p>Analytics is loading</p>'
-    })
+        template: '<p>Analytics is loading</p>',
+    }),
 }))
 
 describe('TaskListView', () => {
@@ -17,33 +17,33 @@ describe('TaskListView', () => {
         const wrapper = shallowMount(TaskListView, {
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext()
-                }
-            }
+                    [TasksKey]: createMockTasksContext(),
+                },
+            },
         })
 
         expect(wrapper.exists()).toBe(true)
     })
-    
+
     it('checks if /*tasks are loading*/ when isLoading = true', () => {
         const wrapper = shallowMount(TaskListView, {
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext({ isLoading: ref(true) })
-                }
-            }
+                    [TasksKey]: createMockTasksContext({ isLoading: ref(true) }),
+                },
+            },
         })
 
-        expect(wrapper.find('[data-test="loading-text"]').exists()).toBe(true) 
+        expect(wrapper.find('[data-test="loading-text"]').exists()).toBe(true)
     })
 
     it('hides loading indicator when isLoading is false', () => {
         const wrapper = shallowMount(TaskListView, {
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext()
-                }
-            }
+                    [TasksKey]: createMockTasksContext(),
+                },
+            },
         })
 
         expect(wrapper.find('[data-test="loading-text"]').exists()).toBe(false)
@@ -53,28 +53,30 @@ describe('TaskListView', () => {
         const wrapper = shallowMount(TaskListView, {
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext({ sortedTasks: computed(() => [
-                        {
-                            id: 4,
-                            title: 'some text',
-                            status: 'todo',
-                            priority: 'medium'
-                        },
-                        {
-                            id: 5,
-                            title: 'some new text',
-                            status: 'done',
-                            priority: 'high'
-                        },
-                        {
-                            id: 6,
-                            title: 'another text',
-                            status: 'in-progress',
-                            priority: 'low'
-                        }
-                    ]) })
-                }
-            }
+                    [TasksKey]: createMockTasksContext({
+                        sortedTasks: computed(() => [
+                            {
+                                id: 4,
+                                title: 'some text',
+                                status: 'todo',
+                                priority: 'medium',
+                            },
+                            {
+                                id: 5,
+                                title: 'some new text',
+                                status: 'done',
+                                priority: 'high',
+                            },
+                            {
+                                id: 6,
+                                title: 'another text',
+                                status: 'in-progress',
+                                priority: 'low',
+                            },
+                        ]),
+                    }),
+                },
+            },
         })
 
         expect(wrapper.findAll('task-card-stub')).toHaveLength(3)
@@ -88,27 +90,28 @@ describe('TaskListView', () => {
                     [TasksKey]: createMockTasksContext({
                         allTasksDone,
                         sortedTasks: computed(() => [
-                        {
-                            id: 4,
-                            title: 'some text',
-                            status: 'todo',
-                            priority: 'medium'
-                        },
-                        {
-                            id: 5,
-                            title: 'some new text',
-                            status: 'done',
-                            priority: 'high'
-                        },
-                        {
-                            id: 6,
-                            title: 'another text',
-                            status: 'in-progress',
-                            priority: 'low'
-                        }
-                    ]) })
-                }
-            }
+                            {
+                                id: 4,
+                                title: 'some text',
+                                status: 'todo',
+                                priority: 'medium',
+                            },
+                            {
+                                id: 5,
+                                title: 'some new text',
+                                status: 'done',
+                                priority: 'high',
+                            },
+                            {
+                                id: 6,
+                                title: 'another text',
+                                status: 'in-progress',
+                                priority: 'low',
+                            },
+                        ]),
+                    }),
+                },
+            },
         })
 
         await wrapper.find('[data-test="mark-all-checkbox"]').setValue(true)
@@ -120,9 +123,9 @@ describe('TaskListView', () => {
         const wrapper = mount(TaskListView, {
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext()
-                }
-            }
+                    [TasksKey]: createMockTasksContext(),
+                },
+            },
         })
 
         const input = wrapper.find('[data-test="preview-input"]')
@@ -137,9 +140,9 @@ describe('TaskListView', () => {
             attachTo: document.body,
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext()
-                }
-            }
+                    [TasksKey]: createMockTasksContext(),
+                },
+            },
         })
 
         await wrapper.find('[data-test="focus-button"]').trigger('click')
@@ -154,16 +157,18 @@ describe('TaskListView', () => {
         const wrapper = mount(TaskListView, {
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext({ addTask })
-                }
-            }
+                    [TasksKey]: createMockTasksContext({ addTask }),
+                },
+            },
         })
 
         await wrapper.find('[data-test="task-textarea"]').setValue('some text')
         await wrapper.find('[data-test="task-form"]').trigger('submit')
 
         expect(addTask).toHaveBeenCalledWith('some text')
-        expect(wrapper.find<HTMLTextAreaElement>('[data-test="task-textarea"]').element.value).toBe('')
+        expect(wrapper.find<HTMLTextAreaElement>('[data-test="task-textarea"]').element.value).toBe(
+            ''
+        )
     })
 
     it('checks if toggle status changes through TaskListView component', async () => {
@@ -171,30 +176,31 @@ describe('TaskListView', () => {
         const wrapper = shallowMount(TaskListView, {
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext({ 
+                    [TasksKey]: createMockTasksContext({
                         toggleStatus,
                         sortedTasks: computed(() => [
-                        {
-                            id: 4,
-                            title: 'some text',
-                            status: 'todo',
-                            priority: 'medium'
-                        },
-                        {
-                            id: 5,
-                            title: 'some new text',
-                            status: 'done',
-                            priority: 'high'
-                        },
-                        {
-                            id: 6,
-                            title: 'another text',
-                            status: 'in-progress',
-                            priority: 'low'
-                        }
-                    ]) })
-                }
-            }
+                            {
+                                id: 4,
+                                title: 'some text',
+                                status: 'todo',
+                                priority: 'medium',
+                            },
+                            {
+                                id: 5,
+                                title: 'some new text',
+                                status: 'done',
+                                priority: 'high',
+                            },
+                            {
+                                id: 6,
+                                title: 'another text',
+                                status: 'in-progress',
+                                priority: 'low',
+                            },
+                        ]),
+                    }),
+                },
+            },
         })
 
         wrapper.findComponent(TaskCard).vm.$emit('toggle-status', 4)
@@ -207,30 +213,31 @@ describe('TaskListView', () => {
         const wrapper = shallowMount(TaskListView, {
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext({ 
+                    [TasksKey]: createMockTasksContext({
                         onDelete,
                         sortedTasks: computed(() => [
                             {
-                            id: 4,
-                            title: 'some text',
-                            status: 'todo',
-                            priority: 'medium'
-                        },
-                        {
-                            id: 5,
-                            title: 'some new text',
-                            status: 'done',
-                            priority: 'high'
-                        },
-                        {
-                            id: 6,
-                            title: 'another text',
-                            status: 'in-progress',
-                            priority: 'low'
-                        }
-                    ])})
-                }
-            }
+                                id: 4,
+                                title: 'some text',
+                                status: 'todo',
+                                priority: 'medium',
+                            },
+                            {
+                                id: 5,
+                                title: 'some new text',
+                                status: 'done',
+                                priority: 'high',
+                            },
+                            {
+                                id: 6,
+                                title: 'another text',
+                                status: 'in-progress',
+                                priority: 'low',
+                            },
+                        ]),
+                    }),
+                },
+            },
         })
 
         wrapper.findComponent(TaskCard).vm.$emit('delete', 5)
@@ -240,12 +247,12 @@ describe('TaskListView', () => {
 
     it('tests if fetchTasks() is beeing called on onMounted()', () => {
         const fetchTasks = vi.fn()
-        const wrapper = shallowMount(TaskListView, {
+        shallowMount(TaskListView, {
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext({ fetchTasks })
-                }
-            }
+                    [TasksKey]: createMockTasksContext({ fetchTasks }),
+                },
+            },
         })
 
         expect(fetchTasks).toHaveBeenCalled()
@@ -255,14 +262,14 @@ describe('TaskListView', () => {
         const wrapper = mount(TaskListView, {
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext()
+                    [TasksKey]: createMockTasksContext(),
                 },
                 stubs: {
                     TaskAnalytics: {
-                        template: '<p>Analytics is loading</p>'
-                    }
-                }
-            }
+                        template: '<p>Analytics is loading</p>',
+                    },
+                },
+            },
         })
 
         await wrapper.find('[data-test="trigger-modal-button"]').trigger('click')
@@ -270,8 +277,12 @@ describe('TaskListView', () => {
         await flushPromises()
 
         expect(wrapper.findComponent(BaseModal).exists()).toBe(true)
-        expect(document.querySelector('[data-test="modal-title"]')?.textContent).toBe('Test')
-        expect(document.querySelector('[data-test="modal-close-footer"]')?.textContent).toBe('Close the modal')
+        expect(document.querySelector('[data-test="modal-title"]')?.textContent?.trim()).toBe(
+            'Test'
+        )
+        expect(
+            document.querySelector('[data-test="modal-close-footer"]')?.textContent?.trim()
+        ).toBe('Close the modal')
         expect(document.querySelector('.modal-body p')?.textContent).toBe('Analytics is loading')
     })
 
@@ -279,14 +290,14 @@ describe('TaskListView', () => {
         const wrapper = mount(TaskListView, {
             global: {
                 provide: {
-                    [TasksKey]: createMockTasksContext()
+                    [TasksKey]: createMockTasksContext(),
                 },
                 stubs: {
                     TaskAnalytics: {
-                        template: '<p>Analytics is loading</p>'
+                        template: '<p>Analytics is loading</p>',
                     },
-                }
-            }
+                },
+            },
         })
 
         await wrapper.find('[data-test="trigger-modal-button"]').trigger('click')
@@ -298,6 +309,5 @@ describe('TaskListView', () => {
         await nextTick()
 
         expect(document.querySelector('[data-test="modal-close-footer"]')).toBeNull()
-
     })
 })

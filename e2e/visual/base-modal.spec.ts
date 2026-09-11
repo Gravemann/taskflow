@@ -1,4 +1,4 @@
-import test, { expect } from "@playwright/test";
+import test, { expect } from '@playwright/test'
 
 test.describe('BaseModal visual', () => {
     test('add task modal matches snapshot', async ({ page }) => {

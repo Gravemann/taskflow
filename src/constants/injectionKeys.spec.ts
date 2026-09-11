@@ -1,4 +1,4 @@
-import { useTasksContext } from "./injectionKeys"
+import { useTasksContext } from './injectionKeys'
 
 it('tests behavior of useTasksContext without taskkey', () => {
     expect(() => useTasksContext()).toThrow('useTasksContext must be used within App.vue component')

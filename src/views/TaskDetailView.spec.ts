@@ -1,13 +1,13 @@
-import { RouterLink, useRoute } from "vue-router";
-import { mount, RouterLinkStub } from "@vue/test-utils";
-import { TasksKey } from "@/constants/injectionKeys";
-import { createMockTasksContext } from "@/test-utils/mockTasksContext";
-import { ref } from "vue";
-import type { Task } from "@/types/task.ts";
-import TaskDetailView from "./TaskDetailView.vue";
+import { useRoute } from 'vue-router'
+import { mount, RouterLinkStub } from '@vue/test-utils'
+import { TasksKey } from '@/constants/injectionKeys'
+import { createMockTasksContext } from '@/test-utils/mockTasksContext'
+import { ref } from 'vue'
+import type { Task } from '@/types/task.ts'
+import TaskDetailView from './TaskDetailView.vue'
 
 vi.mock('vue-router', () => ({
-    useRoute: vi.fn()
+    useRoute: vi.fn(),
 }))
 
 const mockUseRoute = vi.mocked(useRoute)
@@ -15,25 +15,25 @@ const mockUseRoute = vi.mocked(useRoute)
 describe('TaskDetailview', () => {
     const mockTasks: Task[] = [
         { id: 1, title: 'First task', status: 'todo', priority: 'low' },
-        { id: 2, title: 'Second task', status: 'in-progress', priority: 'medium' }
+        { id: 2, title: 'Second task', status: 'in-progress', priority: 'medium' },
     ]
-    
+
     it('renders title, status and priority for the given id', () => {
         mockUseRoute.mockReturnValue({
             params: { id: '1' },
-        } as any)
+        } as unknown as ReturnType<typeof useRoute>)
 
         const wrapper = mount(TaskDetailView, {
             global: {
                 provide: {
                     [TasksKey]: createMockTasksContext({
-                        tasks: ref(mockTasks)
-                    })
+                        tasks: ref(mockTasks),
+                    }),
                 },
                 stubs: {
-                    RouterLink: RouterLinkStub
-                }
-            }
+                    RouterLink: RouterLinkStub,
+                },
+            },
         })
 
         expect(wrapper.find('[data-test="task-title"]').text()).toBe('First task')
@@ -44,20 +44,20 @@ describe('TaskDetailview', () => {
 
     it('renders the correct task when id points to a different task', () => {
         mockUseRoute.mockReturnValue({
-            params: { id: '2' }, 
-        } as any)
+            params: { id: '2' },
+        } as unknown as ReturnType<typeof useRoute>)
 
         const wrapper = mount(TaskDetailView, {
             global: {
                 provide: {
                     [TasksKey]: createMockTasksContext({
-                        tasks: ref(mockTasks)
-                    })
+                        tasks: ref(mockTasks),
+                    }),
                 },
                 stubs: {
-                    RouterLink: RouterLinkStub
-                }
-            }
+                    RouterLink: RouterLinkStub,
+                },
+            },
         })
 
         expect(wrapper.find('[data-test="task-title"]').text()).toBe('Second task')
@@ -69,19 +69,19 @@ describe('TaskDetailview', () => {
     it('shows not found message when no task matches the id', () => {
         mockUseRoute.mockReturnValue({
             params: { id: '3' },
-        } as any)
+        } as unknown as ReturnType<typeof useRoute>)
 
         const wrapper = mount(TaskDetailView, {
             global: {
                 provide: {
                     [TasksKey]: createMockTasksContext({
-                        tasks: ref(mockTasks)
-                    })
+                        tasks: ref(mockTasks),
+                    }),
                 },
                 stubs: {
-                    RouterLink: RouterLinkStub
-                }
-            }
+                    RouterLink: RouterLinkStub,
+                },
+            },
         })
 
         expect(wrapper.find('[data-test="task-detail-card"]').exists()).toBe(false)

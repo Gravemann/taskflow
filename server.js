@@ -13,13 +13,13 @@ server.post('/login', (req, res) => {
     if (email === 'test@test.com' && password === 'password123') {
         return res.status(200).json({
             token: 'fake-jwt-token',
-            user: { name: 'Timur' }
+            user: { name: 'Timur' },
         })
     }
 
     return res.status(422).json({
         message: 'The given data was invalid',
-        errors: { email: ['These credentials do not match our records'] }
+        errors: { email: ['These credentials do not match our records'] },
     })
 })
 

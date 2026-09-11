@@ -1,7 +1,7 @@
 <script setup lang="ts">
 defineOptions({
     name: 'BaseModal',
-    inheritAttrs: false
+    inheritAttrs: false,
 })
 defineProps<{
     isOpen: boolean
@@ -12,9 +12,9 @@ const emit = defineEmits<{
 }>()
 
 defineSlots<{
-    header?(): any,
-    default(): any,
-    footer?(): any
+    header?(): unknown
+    default(): unknown
+    footer?(): unknown
 }>()
 
 function closeModal() {
@@ -25,21 +25,27 @@ function closeModal() {
 <template>
     <Teleport to="body">
         <Transition name="fade">
-            <div v-if="isOpen" class="modal-overlay" data-test="modal-overlay" @click.self="closeModal">
+            <div
+                v-if="isOpen"
+                class="modal-overlay"
+                data-test="modal-overlay"
+                @click.self="closeModal"
+            >
                 <div class="modal-box" data-test="modal-box">
-
-                    <button class="btn-close-x" data-test="modal-close" @click="closeModal">✕</button>
+                    <button class="btn-close-x" data-test="modal-close" @click="closeModal">
+                        ✕
+                    </button>
 
                     <header v-if="$slots.header" class="modal-header" data-test="modal-header">
-                        <slot name="header"></slot>
+                        <slot name="header" />
                     </header>
 
                     <main class="modal-body" data-test="modal-body">
-                        <slot></slot>
+                        <slot />
                     </main>
 
                     <footer v-if="$slots.footer" class="modal-footer" data-test="modal-footer">
-                        <slot name="footer"></slot>
+                        <slot name="footer" />
                     </footer>
                 </div>
             </div>
@@ -71,7 +77,9 @@ function closeModal() {
     width: 100%;
     max-width: 450px;
     /* Ограничиваем максимальную ширину */
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    box-shadow:
+        0 10px 25px -5px rgba(0, 0, 0, 0.1),
+        0 8px 10px -6px rgba(0, 0, 0, 0.1);
     /* Дорогая тень */
     display: flex;
     flex-direction: column;

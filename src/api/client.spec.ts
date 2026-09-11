@@ -24,7 +24,7 @@ it('adds Authorization header when token exists', async () => {
     expect(mockAxios.history.get[0].headers?.Authorization).toBe('Bearer test-jwt-token')
 })
 
-it('does not add Authorization header when token is missing', async () => {    
+it('does not add Authorization header when token is missing', async () => {
     mockAxios.onGet('/test').reply(200)
     await api.get('/test')
 

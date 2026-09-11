@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import BaseInput from "./BaseInput.vue"
+import BaseInput from './BaseInput.vue'
 
 describe('BaseInput', () => {
     it('shows default placeholder if it is not passed', () => {
@@ -21,14 +21,14 @@ describe('BaseInput', () => {
 
         await input.setValue('hello')
 
-        expect(wrapper.emitted('update:modelValue')).toBeTruthy()        
+        expect(wrapper.emitted('update:modelValue')).toBeTruthy()
         expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['hello'])
     })
 
     it('merges custom class with the base custom-input clas', () => {
         const wrapper = mount(BaseInput, { attrs: { class: 'extra-class' } })
         const input = wrapper.find('input')
-        
+
         expect(input.classes()).toContain('custom-input')
         expect(input.classes()).toContain('extra-class')
     })

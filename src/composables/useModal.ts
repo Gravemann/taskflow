@@ -1,4 +1,4 @@
-import { ref, readonly } from "vue"
+import { ref, readonly } from 'vue'
 
 export function useModal() {
     const isModalOpen = ref(false)
@@ -19,6 +19,6 @@ export function useModal() {
         isModalOpen: readonly(isModalOpen),
         open,
         close,
-        toggle
+        toggle,
     }
 }

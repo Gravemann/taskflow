@@ -1,9 +1,8 @@
-import api from "@/api/client"
-import { createApp } from "vue"
-import { useApi } from "./useApi"
-import { server } from "@/mocks/server"
-import { delay, http, HttpResponse } from "msw"
-import { createPinia, setActivePinia } from "pinia"
+import { createApp } from 'vue'
+import { useApi } from './useApi'
+import { server } from '@/mocks/server'
+import { delay, http, HttpResponse } from 'msw'
+import { createPinia, setActivePinia } from 'pinia'
 
 export function withSetup<T>(composable: () => T): [T, ReturnType<typeof createApp>] {
     let result!: T
@@ -12,7 +11,7 @@ export function withSetup<T>(composable: () => T): [T, ReturnType<typeof createA
         setup() {
             result = composable()
             return () => {}
-        }
+        },
     })
 
     app.mount(document.createElement('div'))
@@ -23,22 +22,6 @@ export function withSetup<T>(composable: () => T): [T, ReturnType<typeof createA
 beforeEach(() => {
     setActivePinia(createPinia())
 })
-
-function cancelableDelay(ms: number, signal?: AbortSignal) {
-    return new Promise<void>((resolve, reject) => {
-        if (signal?.aborted) {
-            return reject(new DOMException('Aborted', 'AbortError'))
-        }
-
-        const timer = setTimeout(() => resolve(), ms)
-
-        signal?.addEventListener('abort', () => {
-            clearTimeout(timer)
-            reject(new DOMException('Aborted', 'AbortError'))
-        }, { once: true })
-    })
-}
-
 
 it('checks if request is successfull', async () => {
     server.use(
@@ -83,7 +66,10 @@ it('checks if it is a server error', async () => {
 
     await api_.execute()
 
-    expect(api_.error.value).toEqual({ type: 'server', message: 'Server is currently unavailable, please try later' })
+    expect(api_.error.value).toEqual({
+        type: 'server',
+        message: 'Server is currently unavailable, please try later',
+    })
     expect(api_.data.value).toBe(null)
     expect(api_.isLoading.value).toBe(false)
 })
@@ -91,7 +77,10 @@ it('checks if it is a server error', async () => {
 it('checks if it is a validation error', async () => {
     server.use(
         http.get('*/tasks', () => {
-            return HttpResponse.json({ message: 'Validation failed', errors: { email: ['Email is required'] } }, { status: 422 })
+            return HttpResponse.json(
+                { message: 'Validation failed', errors: { email: ['Email is required'] } },
+                { status: 422 }
+            )
         })
     )
 
@@ -99,7 +88,11 @@ it('checks if it is a validation error', async () => {
 
     await api_.execute()
 
-    expect(api_.error.value).toEqual({ type: 'validation', message: 'Validation failed', fields: { email: ['Email is required'] } })
+    expect(api_.error.value).toEqual({
+        type: 'validation',
+        message: 'Validation failed',
+        fields: { email: ['Email is required'] },
+    })
 })
 
 it('checks if it is a client error', async () => {
@@ -134,7 +127,7 @@ it('checks if AbortController is solving the race condition', async () => {
     let callCount = 0
 
     server.use(
-        http.get('*/tasks', async ({ request }) => {
+        http.get('*/tasks', async () => {
             callCount++
             if (callCount === 1) {
                 await delay(100)
@@ -143,7 +136,7 @@ it('checks if AbortController is solving the race condition', async () => {
             return HttpResponse.json({ id: 2 })
         })
     )
-    
+
     const [api_] = withSetup(() => useApi('/tasks', 'get'))
 
     const firstRequest = api_.execute()
@@ -160,7 +153,7 @@ it('leaves data and error untouched when request is cancelled', async () => {
     let callCount = 0
 
     server.use(
-        http.get('*/tasks', async ({ request }) => {
+        http.get('*/tasks', async () => {
             callCount++
             await delay(100)
             return HttpResponse.json({ id: callCount })
@@ -168,7 +161,7 @@ it('leaves data and error untouched when request is cancelled', async () => {
     )
 
     const [api_] = withSetup(() => useApi('/tasks', 'get'))
-    
+
     const firstRequest = api_.execute()
     await new Promise((resolve) => setTimeout(resolve, 0))
 

@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { ref, useAttrs } from 'vue';
+import { ref, useAttrs } from 'vue'
 
+// eslint-disable-next-line vue/require-default-prop
 const model = defineModel<string | number>()
 
-const props = withDefaults(defineProps<{
-    placeholder?: string
-}>(), {
-    placeholder: 'Enter text...'
-})
-    
+withDefaults(
+    defineProps<{
+        placeholder?: string
+    }>(),
+    {
+        placeholder: 'Enter text...',
+    }
+)
 
 defineOptions({ inheritAttrs: false })
 
@@ -24,8 +27,13 @@ defineExpose({ focus })
 </script>
 
 <template>
-    <input ref="inputRef" v-model="model" :placeholder="placeholder" :class="['custom-input', attrs.class]"
-        v-bind="attrs">
+    <input
+        ref="inputRef"
+        v-model="model"
+        :placeholder="placeholder"
+        :class="['custom-input', attrs.class]"
+        v-bind="attrs"
+    />
 </template>
 
 <style scoped>
@@ -42,7 +50,9 @@ defineExpose({ focus })
     border: 1px solid #ced4da;
     border-radius: 6px;
     outline: none;
-    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    transition:
+        border-color 0.15s ease-in-out,
+        box-shadow 0.15s ease-in-out;
     display: block;
 }
 

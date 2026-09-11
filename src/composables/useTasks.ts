@@ -2,36 +2,37 @@ import { ref, computed, watch } from 'vue'
 import { useApi } from './useApi'
 import type { Task } from '@/types/task'
 
-
 export function useTasks() {
-    const {
-        data,
-        error,
-        isLoading,
-        execute
-    } = useApi<Task[]>('/tasks')
+    const { data, error, isLoading, execute } = useApi<Task[]>('/tasks')
 
     const tasks = ref<Task[]>([])
 
-    watch(tasks, () => {
-        console.log('Tasks updated:', tasks.value.length)
-    }, {
-        deep: true
-    })
+    watch(
+        tasks,
+        () => {
+            console.log('Tasks updated:', tasks.value.length)
+        },
+        {
+            deep: true,
+        }
+    )
 
     const taskStats = computed(() => {
-        return tasks.value.reduce((acc, task) => {
-            acc.total++
+        return tasks.value.reduce(
+            (acc, task) => {
+                acc.total++
 
-            if (task.status === 'done') {
-                acc.done++
-            } else if (task.status === 'in-progress') {
-                acc.inProgress++
-            } else if (task.status === 'todo') {
-                acc.todo++
-            }
-            return acc
-        }, { total: 0, done: 0, inProgress: 0, todo: 0 })
+                if (task.status === 'done') {
+                    acc.done++
+                } else if (task.status === 'in-progress') {
+                    acc.inProgress++
+                } else if (task.status === 'todo') {
+                    acc.todo++
+                }
+                return acc
+            },
+            { total: 0, done: 0, inProgress: 0, todo: 0 }
+        )
     })
 
     const sortedTasks = computed(() => {
@@ -44,13 +45,13 @@ export function useTasks() {
 
     const allTasksDone = computed({
         get() {
-            return tasks.value.every(t => t.status === 'done')
+            return tasks.value.every((t) => t.status === 'done')
         },
         set(value: boolean) {
-            tasks.value.forEach(t => {
+            tasks.value.forEach((t) => {
                 t.status = value ? 'done' : 'todo'
             })
-        }
+        },
     })
 
     function addTask(title: string) {
@@ -59,7 +60,7 @@ export function useTasks() {
             id: Date.now(),
             title,
             status: 'todo',
-            priority: 'medium'
+            priority: 'medium',
         })
     }
 
@@ -71,20 +72,24 @@ export function useTasks() {
     }
 
     function onDelete(taskId: number) {
-        tasks.value = tasks.value.filter(t => t.id !== taskId)
+        tasks.value = tasks.value.filter((t) => t.id !== taskId)
     }
 
     async function fetchTasks() {
         await execute()
     }
 
-    watch(data, () => {
-        if(Array.isArray(data.value)) {
-            tasks.value = data.value
+    watch(
+        data,
+        () => {
+            if (Array.isArray(data.value)) {
+                tasks.value = data.value
+            }
+        },
+        {
+            deep: true,
         }
-    }, {
-        deep: true
-    })
+    )
 
     return {
         tasks,
@@ -96,6 +101,6 @@ export function useTasks() {
         addTask,
         toggleStatus,
         onDelete,
-        fetchTasks
+        fetchTasks,
     }
 }

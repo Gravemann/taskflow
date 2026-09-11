@@ -6,14 +6,14 @@ import { useTasksContext } from '@/constants/injectionKeys'
 const route = useRoute()
 const { tasks } = useTasksContext()
 
-const task = computed(() =>
-    tasks.value.find(t => t.id === Number(route.params.id))
-)
+const task = computed(() => tasks.value.find((t) => t.id === Number(route.params.id)))
 </script>
 
 <template>
     <div v-if="task" class="task-detail-card" data-test="task-detail-card">
-        <h2 class="task-title" data-test="task-title">{{ task.title }}</h2>
+        <h2 class="task-title" data-test="task-title">
+            {{ task.title }}
+        </h2>
 
         <div class="task-meta">
             <span class="meta-label">Status:</span>
@@ -30,7 +30,7 @@ const task = computed(() =>
 
     <p v-else class="not-found-text" data-test="not-found-text">Task not found.</p>
 
-    <router-link :to="{ name: 'task-list' }" class="back-link">← Back to list</router-link>
+    <router-link :to="{ name: 'task-list' }" class="back-link"> ← Back to list </router-link>
 </template>
 
 <style scoped>

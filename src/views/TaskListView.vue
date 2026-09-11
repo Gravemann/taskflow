@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { RecycleScroller } from 'vue-virtual-scroller'
 import { defineAsyncComponent, onMounted, ref, useTemplateRef } from 'vue'
 import TaskCard from '@/components/TaskCard.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { useModal } from '@/composables/useModal.ts'
 import { useTasksContext } from '@/constants/injectionKeys.ts'
+import type { Task } from '@/types/task'
+import { generateFakeTasks } from '@/utils/generateFakeTasks'
 
 const {
     isLoading,
@@ -14,14 +17,10 @@ const {
     addTask: addTaskToList,
     toggleStatus,
     onDelete,
-    fetchTasks
+    fetchTasks,
 } = useTasksContext()
 
-const {
-    isModalOpen,
-    open: openModal,
-    close: closeModal
-} = useModal()
+const { isModalOpen, open: openModal, close: closeModal } = useModal()
 
 const newTaskTitle = ref('')
 const testText = ref('')
@@ -34,67 +33,143 @@ function addTask() {
     newTaskTitle.value = ''
 }
 
+const perfTestTasks = ref<Task[] | null>(null)
+
+function runPerfTest() {
+    perfTestTasks.value = perfTestTasks.value ? null : generateFakeTasks(10000)
+}
+
 onMounted(() => {
     fetchTasks()
 })
-
 </script>
 
 <template>
-    <TransitionGroup v-if="!isLoading" name="task-list" tag="ul" class="task-list">
-        <TaskCard v-for="task in sortedTasks" :key="task.id" :id="task.id" :title="task.title" :status="task.status"
-            :priority="task.priority" @toggle-status="toggleStatus" @delete="onDelete" />
+    <button
+        class="btn-benchmark"
+        :disabled="isLoading"
+        data-test="perf-test-btn"
+        @click="runPerfTest"
+    >
+        <span class="icon">⚡</span>
+        <span>{{ perfTestTasks ? 'Abort the test(10K)' : 'Load 10K tasks' }}</span>
+    </button>
+
+    <RecycleScroller
+        v-if="!isLoading && perfTestTasks"
+        v-slot="{ item }"
+        class="virtual-list"
+        :class="{ 'is-benchmark': perfTestTasks }"
+        :items="perfTestTasks"
+        :item-size="71"
+        key-field="id"
+    >
+        <TaskCard
+            :id="item.id"
+            :title="item.title"
+            :status="item.status"
+            :priority="item.priority"
+            @toggle-status="toggleStatus"
+            @delete="onDelete"
+        />
+    </RecycleScroller>
+
+    <TransitionGroup v-else-if="!isLoading" name="task-list" tag="ul" class="task-list">
+        <TaskCard
+            v-for="task in sortedTasks"
+            :id="task.id"
+            :key="task.id"
+            :title="task.title"
+            :status="task.status"
+            :priority="task.priority"
+            @toggle-status="toggleStatus"
+            @delete="onDelete"
+        />
     </TransitionGroup>
 
     <p v-else class="loading-text" data-test="loading-text">Tasks are loading</p>
 
     <div class="task-stats">
-        <div class="stat-item total">Total: <span>{{ taskStats.total }}</span></div>
-        <div class="stat-item done">Done: <span>{{ taskStats.done }}</span></div>
-        <div class="stat-item in-progress">inProgress: <span>{{ taskStats.inProgress }}</span></div>
-        <div class="stat-item todo">Todo: <span>{{ taskStats.todo }}</span></div>
+        <div class="stat-item total">
+            Total: <span>{{ taskStats.total }}</span>
+        </div>
+        <div class="stat-item done">
+            Done: <span>{{ taskStats.done }}</span>
+        </div>
+        <div class="stat-item in-progress">
+            inProgress: <span>{{ taskStats.inProgress }}</span>
+        </div>
+        <div class="stat-item todo">
+            Todo: <span>{{ taskStats.todo }}</span>
+        </div>
     </div>
 
-    <div class="toggle-all-container" v-if="sortedTasks.length > 0">
+    <div v-if="sortedTasks.length > 0" class="toggle-all-container">
         <label class="checkbox-label">
-            <input type="checkbox" v-model="allTasksDone" class="checkbox-input" data-test="mark-all-checkbox" />
+            <input
+                v-model="allTasksDone"
+                type="checkbox"
+                class="checkbox-input"
+                data-test="mark-all-checkbox"
+            />
             <span class="checkbox-text">Mark all tasks as 'done'</span>
         </label>
     </div>
 
-    <form @submit.prevent="addTask" class="task-form" data-test="task-form">
-        <textarea v-model.trim="newTaskTitle" type="text" placeholder="Enter the task (Ctrl + Enter)"
-            class="task-textarea" data-test="task-textarea" @keydown.ctrl.enter="addTask" />
+    <form class="task-form" data-test="task-form" @submit.prevent="addTask">
+        <textarea
+            v-model.trim="newTaskTitle"
+            type="text"
+            placeholder="Enter the task (Ctrl + Enter)"
+            class="task-textarea"
+            data-test="task-textarea"
+            @keydown.ctrl.enter="addTask"
+        />
         <button type="submit" class="task-button">Add task</button>
     </form>
 
-    <BaseInput ref="baseInputRef" v-model="testText" placeholder="V-model test" data-test="preview-input" />
+    <BaseInput
+        ref="baseInputRef"
+        v-model="testText"
+        placeholder="V-model test"
+        data-test="preview-input"
+    />
     <div class="preview-box">
         <span class="preview-label">Live Preview:</span>
-        <p class="preview-text" data-test="preview-text">{{ testText || 'Enter your text here' }}</p>
+        <p class="preview-text" data-test="preview-text">
+            {{ testText || 'Enter your text here' }}
+        </p>
     </div>
 
     <button class="btn-focus" data-test="focus-button" @click="baseInputRef?.focus()">
         🎯 Focus Input Field
     </button>
 
-    <button class="btn-trigger-modal" data-test="trigger-modal-button" @click="openModal">Open modal window</button>
+    <button class="btn-trigger-modal" data-test="trigger-modal-button" @click="openModal">
+        Open modal window
+    </button>
 
     <BaseModal :is-open="isModalOpen" @close="closeModal">
         <template #header>
             <h3 data-test="modal-title">Test</h3>
         </template>
-            <Suspense>
-                <template #default>
-                    <TaskAnalytics />
-                </template>
-                <template #fallback>Loading...</template>
-            </Suspense>
+        <Suspense>
+            <template #default>
+                <TaskAnalytics />
+            </template>
+            <template #fallback> Loading... </template>
+        </Suspense>
         <template #footer>
-            <button @click="closeModal" class="task-button" data-test="modal-close-footer" style="padding: 8px 16px;">Close the modal</button>
+            <button
+                class="task-button"
+                data-test="modal-close-footer"
+                style="padding: 8px 16px"
+                @click="closeModal"
+            >
+                Close the modal
+            </button>
         </template>
     </BaseModal>
-
 </template>
 
 <style scoped>
@@ -197,6 +272,19 @@ onMounted(() => {
 .task-list-leave-active {
     position: absolute;
     width: 100%;
+}
+
+.virtual-list {
+    height: 45vh;
+    overflow-y: auto;
+}
+
+.virtual-list.is-benchmark {
+    overflow-y: auto;
+}
+
+.virtual-list.is-benchmark :deep(.task-card) {
+    pointer-events: none;
 }
 
 .btn-trigger-modal {
@@ -309,5 +397,47 @@ onMounted(() => {
 
 .checkbox-label:hover .checkbox-text {
     color: #41b883;
+}
+
+.btn-benchmark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #d97706;
+    /* Янтарный / Warning акцент */
+    background-color: #fffbe2;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    user-select: none;
+}
+
+.btn-benchmark:hover {
+    background-color: #fef3c7;
+    color: #b45309;
+    border-color: #fcd34d;
+    transform: translateY(-1px);
+}
+
+.btn-benchmark:active {
+    transform: translateY(0);
+    background-color: #fde68a;
+}
+
+.btn-benchmark:focus-visible {
+    outline: 2px solid #f59e0b;
+    outline-offset: 2px;
+}
+
+.btn-benchmark:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
 }
 </style>

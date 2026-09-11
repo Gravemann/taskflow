@@ -1,13 +1,13 @@
-import { beforeEach } from "node:test";
-import TaskCard from "./TaskCard.vue";
-import { mount } from "@vue/test-utils";
+import { beforeEach } from 'node:test'
+import TaskCard from './TaskCard.vue'
+import { mount } from '@vue/test-utils'
 
 const mockPush = vi.fn()
 
 vi.mock('vue-router', () => ({
     useRouter: () => ({
-        push: mockPush
-    })
+        push: mockPush,
+    }),
 }))
 
 beforeEach(() => {
@@ -21,8 +21,8 @@ describe('TaskCard', () => {
                 id: 1,
                 title: 'test title',
                 status: 'in-progress',
-                priority: 'medium'
-            }
+                priority: 'medium',
+            },
         })
 
         expect(wrapper.find('[data-test="task-title"]').text()).toContain('test title')
@@ -35,8 +35,8 @@ describe('TaskCard', () => {
                 id: 1,
                 title: 'test title',
                 status: 'done',
-                priority: 'medium'
-            }
+                priority: 'medium',
+            },
         })
 
         expect(wrapper.find('[data-test="task-title"]').classes()).toContain('is-done')
@@ -48,8 +48,8 @@ describe('TaskCard', () => {
                 id: 1,
                 title: 'test title',
                 status: 'todo',
-                priority: 'medium'
-            }
+                priority: 'medium',
+            },
         })
 
         expect(wrapper.find('[data-test="task-title"]').classes()).not.toContain('is-done')
@@ -61,8 +61,8 @@ describe('TaskCard', () => {
                 id: 1,
                 title: 'test title',
                 status: 'done',
-                priority: 'medium'
-            }
+                priority: 'medium',
+            },
         })
 
         expect(wrapper.find('[data-test="btn-status"]').classes()).toContain('btn-status-done')
@@ -74,8 +74,8 @@ describe('TaskCard', () => {
                 id: 1,
                 title: 'test title',
                 status: 'todo',
-                priority: 'medium'
-            }
+                priority: 'medium',
+            },
         })
 
         expect(wrapper.find('[data-test="btn-status"]').classes()).not.toContain('btn-status-done')
@@ -87,8 +87,8 @@ describe('TaskCard', () => {
                 id: 1,
                 title: 'test title',
                 status: 'todo',
-                priority: 'medium'
-            }
+                priority: 'medium',
+            },
         })
 
         wrapper.find('[data-test="btn-status"]').trigger('click')
@@ -102,8 +102,8 @@ describe('TaskCard', () => {
                 id: 1,
                 title: 'test title',
                 status: 'todo',
-                priority: 'medium'
-            }
+                priority: 'medium',
+            },
         })
 
         wrapper.find('[data-test="btn-delete"]').trigger('click')
@@ -117,8 +117,8 @@ describe('TaskCard', () => {
                 id: 1,
                 title: 'test title',
                 status: 'todo',
-                priority: 'medium'
-            }
+                priority: 'medium',
+            },
         })
 
         wrapper.find('.task-card').trigger('click')
@@ -132,8 +132,8 @@ describe('TaskCard', () => {
                 id: 1,
                 title: 'test title',
                 status: 'todo',
-                priority: 'medium'
-            }
+                priority: 'medium',
+            },
         })
 
         wrapper.find('[data-test="btn-delete"]').trigger('click')

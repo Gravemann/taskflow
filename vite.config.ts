@@ -6,23 +6,30 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    vue(),
-    vueDevTools(),
-  ],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    plugins: [vue(), vueDevTools()],
+    server: {
+        proxy: {
+            '/api': {
+                target: 'http://localhost:3001',
+                changeOrigin: true,
+                rewrite: (path) => path.replace(/^\/api/, ''),
+            },
+        },
     },
-  },
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    clearMocks: true,
-    setupFiles: ['./vitest.setup.ts'],
-    coverage: {
-      include: ['src/**/*.{ts,vue}'],
-      exclude: ['src/main.ts', 'src/**/*.spec.ts', 'src/router/**', 'src/types/**']
-    }
-  }
+    resolve: {
+        alias: {
+            '@': fileURLToPath(new URL('./src', import.meta.url)),
+        },
+    },
+    test: {
+        globals: true,
+        environment: 'jsdom',
+        clearMocks: true,
+        setupFiles: ['./vitest.setup.ts'],
+        exclude: ['e2e/**', 'node_modules/**'],
+        coverage: {
+            include: ['src/**/*.{ts,vue}'],
+            exclude: ['src/main.ts', 'src/**/*.spec.ts', 'src/router/**', 'src/types/**'],
+        },
+    },
 })

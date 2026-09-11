@@ -1,4 +1,4 @@
-import { isApiError } from "./isApiError"
+import { isApiError } from './isApiError'
 // All negative scenarios(false expected)
 it.each([
     ['a primitive string', 'some error'],
@@ -13,12 +13,10 @@ it.each([
 })
 
 // All positive scenarios(true expected)
-it.each([
-    ['network'],
-    ['server'],
-    ['validation'],
-    ['client'],
-])('returns true when error is %s', (validType) => {
-    const validError = { type: validType }
-    expect(isApiError(validError)).toBe(true)
-})
+it.each([['network'], ['server'], ['validation'], ['client']])(
+    'returns true when error is %s',
+    (validType) => {
+        const validError = { type: validType }
+        expect(isApiError(validError)).toBe(true)
+    }
+)
