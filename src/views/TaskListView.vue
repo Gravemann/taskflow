@@ -8,6 +8,7 @@ import { useModal } from '@/composables/useModal.ts'
 import { useTasksContext } from '@/constants/injectionKeys.ts'
 import type { Task } from '@/types/task'
 import { generateFakeTasks } from '@/utils/generateFakeTasks'
+import { useLocalStorage } from '@vueuse/core'
 
 const {
     isLoading,
@@ -33,10 +34,12 @@ function addTask() {
     newTaskTitle.value = ''
 }
 
-const perfTestTasks = ref<Task[] | null>(null)
+const isPerfTestActive = useLocalStorage('taskflow-perf-test-active', false)
+const perfTestTasks = ref<Task[] | null>(isPerfTestActive.value ? generateFakeTasks(10000) : null)
 
 function runPerfTest() {
     perfTestTasks.value = perfTestTasks.value ? null : generateFakeTasks(10000)
+    isPerfTestActive.value = !isPerfTestActive.value
 }
 
 onMounted(() => {

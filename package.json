@@ -12,10 +12,21 @@
         "test:unit": "vitest run",
         "test:coverage": "vitest run --coverage",
         "lint": "eslint . --fix",
-        "format": "prettier --write ."
+        "format": "prettier --write .",
+        "prepare": "husky"
+    },
+    "lint-staged": {
+        "*.{js,ts,vue}": [
+            "eslint --fix",
+            "prettier --write"
+        ],
+        "*.{json,md}": [
+            "prettier --write"
+        ]
     },
     "dependencies": {
         "@vee-validate/zod": "^4.15.1",
+        "@vueuse/core": "^14.4.0",
         "axios": "^1.18.1",
         "pinia": "^3.0.4",
         "pinia-plugin-persistedstate": "^4.7.1",
@@ -37,8 +48,10 @@
         "eslint": "^10.10.0",
         "eslint-config-prettier": "^10.1.8",
         "eslint-plugin-vue": "^10.11.0",
+        "husky": "^9.1.7",
         "jsdom": "^29.1.1",
         "json-server": "^0.17.4",
+        "lint-staged": "^17.5.1",
         "msw": "^2.15.0",
         "prettier": "^3.9.6",
         "typescript": "^6.0.3",
