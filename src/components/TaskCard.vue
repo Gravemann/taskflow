@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TaskPriority, TaskStatus } from '@/types/task'
 import { useRouter } from 'vue-router'
+import BaseButton from './BaseButton.vue';
 
 const router = useRouter()
 
@@ -48,9 +49,9 @@ function goToDetail() {
                 ✓
             </button>
 
-            <button class="btn-delete" data-test="btn-delete" @click.stop="handleDelete">
+            <BaseButton variant="danger" data-test="btn-delete" @click.stop="handleDelete">
                 Delete
-            </button>
+            </BaseButton>
         </div>
     </li>
 </template>
@@ -116,17 +117,12 @@ function goToDetail() {
     /* Расстояние между кнопкой «Удалить» и «Чекбоксом» */
 }
 
-/* Базовый сброс для наших кнопок внутри карточки */
-.task-actions button {
+/* Стиль для кнопки-чекбокса (сделаем её круглой) */
+.btn-status {
     border: none;
-    border-radius: 4px;
     cursor: pointer;
     font-size: 13px;
     transition: all 0.2s ease;
-}
-
-/* Стиль для кнопки-чекбокса (сделаем её круглой) */
-.btn-status {
     width: 28px;
     height: 28px;
     border-radius: 50% !important;
@@ -146,20 +142,5 @@ function goToDetail() {
 .btn-status-done {
     background-color: #52c41a !important;
     color: white !important;
-}
-
-/* Стиль для кнопки Delete */
-.btn-delete {
-    padding: 6px 12px;
-    background-color: #fff;
-    color: #ff4d4f;
-    border: 1px solid #ff4d4f !important;
-    /* Красная рамка */
-}
-
-.btn-delete:hover {
-    background-color: #ff4d4f;
-    color: white;
-    /* Инверсия цвета при наведении */
 }
 </style>

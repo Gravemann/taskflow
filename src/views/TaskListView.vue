@@ -9,6 +9,7 @@ import { useTasksContext } from '@/constants/injectionKeys.ts'
 import type { Task } from '@/types/task'
 import { generateFakeTasks } from '@/utils/generateFakeTasks'
 import { useLocalStorage } from '@vueuse/core'
+import BaseButton from '@/components/BaseButton.vue'
 
 const {
     isLoading,
@@ -48,15 +49,15 @@ onMounted(() => {
 </script>
 
 <template>
-    <button
-        class="btn-benchmark"
+    <BaseButton
+        variant="warning"
         :disabled="isLoading"
         data-test="perf-test-btn"
         @click="runPerfTest"
     >
         <span class="icon">⚡</span>
-        <span>{{ perfTestTasks ? 'Abort the test(10K)' : 'Load 10K tasks' }}</span>
-    </button>
+        <span>{{ perfTestTasks ? $t('tasks.abortTest') : $t('tasks.loadTest') }}</span>
+    </BaseButton>
 
     <RecycleScroller
         v-if="!isLoading && perfTestTasks"
@@ -94,16 +95,16 @@ onMounted(() => {
 
     <div class="task-stats">
         <div class="stat-item total">
-            Total: <span>{{ taskStats.total }}</span>
+            {{ $t('tasks.total') }}: <span>{{ taskStats.total }}</span>
         </div>
         <div class="stat-item done">
-            Done: <span>{{ taskStats.done }}</span>
+            {{ $t('tasks.done') }}: <span>{{ taskStats.done }}</span>
         </div>
         <div class="stat-item in-progress">
-            inProgress: <span>{{ taskStats.inProgress }}</span>
+            {{ $t('tasks.inProgress') }}: <span>{{ taskStats.inProgress }}</span>
         </div>
         <div class="stat-item todo">
-            Todo: <span>{{ taskStats.todo }}</span>
+            {{ $t('tasks.todo') }}: <span>{{ taskStats.todo }}</span>
         </div>
     </div>
 
@@ -115,7 +116,7 @@ onMounted(() => {
                 class="checkbox-input"
                 data-test="mark-all-checkbox"
             />
-            <span class="checkbox-text">Mark all tasks as 'done'</span>
+            <span class="checkbox-text">{{ $t('tasks.markAllDone') }}</span>
         </label>
     </div>
 
@@ -123,44 +124,44 @@ onMounted(() => {
         <textarea
             v-model.trim="newTaskTitle"
             type="text"
-            placeholder="Enter the task (Ctrl + Enter)"
+            :placeholder="$t('tasks.textarea')"
             class="task-textarea"
             data-test="task-textarea"
             @keydown.ctrl.enter="addTask"
         />
-        <button type="submit" class="task-button">Add task</button>
+        <BaseButton type="submit" variant="primary">{{ $t('tasks.addTask') }}</BaseButton>
     </form>
 
     <BaseInput
         ref="baseInputRef"
         v-model="testText"
-        placeholder="V-model test"
+        :placeholder="$t('tasks.baseinputPlaceholder')"
         data-test="preview-input"
     />
     <div class="preview-box">
-        <span class="preview-label">Live Preview:</span>
+        <span class="preview-label">{{ $t('tasks.previewLabel') }}</span>
         <p class="preview-text" data-test="preview-text">
-            {{ testText || 'Enter your text here' }}
+            {{ testText || $t('tasks.previewText') }}
         </p>
     </div>
 
-    <button class="btn-focus" data-test="focus-button" @click="baseInputRef?.focus()">
-        🎯 Focus Input Field
-    </button>
+    <BaseButton variant="dark" data-test="focus-button" @click="baseInputRef?.focus()">
+        {{ $t('tasks.focusButton') }}
+    </BaseButton>
 
-    <button class="btn-trigger-modal" data-test="trigger-modal-button" @click="openModal">
-        Open modal window
-    </button>
+    <BaseButton variant="outline" data-test="trigger-modal-button" @click="openModal">
+        {{ $t('tasks.openModal') }}
+    </BaseButton>
 
     <BaseModal :is-open="isModalOpen" @close="closeModal">
         <template #header>
-            <h3 data-test="modal-title">Test</h3>
+            <h3 data-test="modal-title">{{ $t('tasks.headerText') }}</h3>
         </template>
         <Suspense>
             <template #default>
                 <TaskAnalytics />
             </template>
-            <template #fallback> Loading... </template>
+            <template #fallback>{{ $t('tasks.fallback') }}</template>
         </Suspense>
         <template #footer>
             <button
@@ -169,7 +170,7 @@ onMounted(() => {
                 style="padding: 8px 16px"
                 @click="closeModal"
             >
-                Close the modal
+                {{ $t('tasks.closeModal') }}
             </button>
         </template>
     </BaseModal>
@@ -236,20 +237,6 @@ onMounted(() => {
     color: #6c757d;
 }
 
-.task-button {
-    padding: 10px 20px;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 14px;
-}
-
-.task-button:hover {
-    background-color: #0056b3;
-}
-
 .task-list {
     padding: 0;
     margin: 0;
@@ -290,26 +277,6 @@ onMounted(() => {
     pointer-events: none;
 }
 
-.btn-trigger-modal {
-    display: block;
-    width: 100%;
-    margin-top: 12px;
-    padding: 10px 20px;
-    background-color: transparent;
-    color: #007bff;
-    border: 1px solid #007bff;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.btn-trigger-modal:hover {
-    background-color: #007bff;
-    color: white;
-}
-
 .preview-box {
     width: 100%;
     margin: 12px 0 16px 0;
@@ -344,25 +311,6 @@ onMounted(() => {
     padding: 20px 0;
     text-align: center;
     margin: 0;
-}
-
-.btn-focus {
-    display: block;
-    width: 100%;
-    padding: 10px;
-    background-color: #35495e;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    margin: 10px 0 20px 0;
-    transition: background-color 0.2s ease;
-}
-
-.btn-focus:hover {
-    background-color: #41b883;
 }
 
 .toggle-all-container {
@@ -400,47 +348,5 @@ onMounted(() => {
 
 .checkbox-label:hover .checkbox-text {
     color: #41b883;
-}
-
-.btn-benchmark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 8px 16px;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.4;
-    color: #d97706;
-    /* Янтарный / Warning акцент */
-    background-color: #fffbe2;
-    border: 1px solid #fde68a;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s ease-in-out;
-    user-select: none;
-}
-
-.btn-benchmark:hover {
-    background-color: #fef3c7;
-    color: #b45309;
-    border-color: #fcd34d;
-    transform: translateY(-1px);
-}
-
-.btn-benchmark:active {
-    transform: translateY(0);
-    background-color: #fde68a;
-}
-
-.btn-benchmark:focus-visible {
-    outline: 2px solid #f59e0b;
-    outline-offset: 2px;
-}
-
-.btn-benchmark:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
 }
 </style>

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { provide, readonly } from 'vue'
+import { provide, readonly, watch } from 'vue'
 import { useTasks } from '@/composables/useTasks.ts'
 import { TasksKey } from '@/constants/injectionKeys.ts'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { useLocalStorage } from '@vueuse/core'
 
 const {
     tasks,
@@ -32,10 +34,19 @@ provide(TasksKey, {
 const router = useRouter()
 const authStore = useAuthStore()
 
+const { t, locale } = useI18n()
+const savedLocale = useLocalStorage('taskflow-locale', 'en')
+
+locale.value = savedLocale.value
+
 function handleLogout() {
     authStore.logout()
     router.push({ name: 'login' })
 }
+
+watch(locale, (newLocale) => {
+    savedLocale.value = newLocale
+})
 </script>
 
 <template>
@@ -44,11 +55,17 @@ function handleLogout() {
             <div class="user-info">
                 <span class="user-avatar" data-test="user-avatar">👤</span>
                 <span class="user-name" data-test="user-name">{{
-                    authStore.user?.name || 'User'
+                    authStore.user?.name || t('app.user')
                 }}</span>
             </div>
+
+            <select v-model="locale" class="locale-select">
+                <option value="en">EN</option>
+                <option value="ru">RU</option>
+            </select>
+
             <button class="btn-logout" data-test="logout-button" @click="handleLogout">
-                Logout
+                {{ t('app.logout') }}
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="14"
@@ -110,6 +127,37 @@ function handleLogout() {
 
 .user-name {
     font-weight: 500;
+}
+
+.locale-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  
+  padding: 6px 28px 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+
+.locale-select:hover {
+  border-color: #9ca3af;
+  background-color: #f9fafb;
+}
+
+.locale-select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
 }
 
 .btn-logout {
