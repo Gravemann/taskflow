@@ -51,3 +51,6 @@ __screenshots__/
 /playwright/.cache/
 /playwright/.auth/
 e2e/.auth/
+
+*storybook.log
+storybook-static
