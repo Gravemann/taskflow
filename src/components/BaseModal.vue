@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import { nextTick, ref, useTemplateRef, watch } from 'vue'
+
+const FOCUSABLE_SELECTOR =
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+
 defineOptions({
     name: 'BaseModal',
     inheritAttrs: false,
 })
-defineProps<{
+const props = defineProps<{
     isOpen: boolean
 }>()
 
@@ -17,9 +22,70 @@ defineSlots<{
     footer?(): unknown
 }>()
 
+const modalBoxRef = useTemplateRef<HTMLDivElement>('modalBox')
+const triggerElementRef = ref<HTMLElement | null>(null)
+
 function closeModal() {
     emit('close')
 }
+
+function trapFocus(event: KeyboardEvent) {
+    if (event.key !== 'Tab' || !modalBoxRef.value) return
+
+    const focusableElements = Array.from(
+        modalBoxRef.value.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+    )
+
+    if (focusableElements.length === 0) {
+        event.preventDefault()
+        return
+    }
+
+    const firstElement = focusableElements[0]
+    const lastElement = focusableElements[focusableElements.length - 1]
+    const currentIndex = focusableElements.indexOf(document.activeElement as HTMLElement)
+
+    const isGoingForward = !event.shiftKey
+    const isGoingBackward = event.shiftKey
+
+    if (isGoingForward && (currentIndex === focusableElements.length - 1 || currentIndex === -1)) {
+        event.preventDefault()
+        firstElement.focus()
+    } else if (isGoingBackward && (currentIndex === 0 || currentIndex === -1)) {
+        event.preventDefault()
+        lastElement.focus()
+    }
+}
+
+function handleKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+        closeModal()
+    } else if (event.key === 'Tab') {
+        trapFocus(event)
+    }
+}
+
+watch(
+    () => props.isOpen,
+    async (newValue) => {
+        if (newValue) {
+            triggerElementRef.value = document.activeElement as HTMLElement
+            window.addEventListener('keydown', handleKeydown, { capture: true })
+            await nextTick()
+
+            const firstFocusable = modalBoxRef.value?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
+
+            if (firstFocusable) {
+                firstFocusable.focus()
+            } else {
+                modalBoxRef.value?.focus()
+            }
+        } else {
+            window.removeEventListener('keydown', handleKeydown, { capture: true })
+            triggerElementRef.value?.focus()
+        }
+    }
+)
 </script>
 
 <template>
@@ -31,8 +97,21 @@ function closeModal() {
                 data-test="modal-overlay"
                 @click.self="closeModal"
             >
-                <div class="modal-box" data-test="modal-box">
-                    <button class="btn-close-x" data-test="modal-close" @click="closeModal">
+                <div
+                    ref="modalBox"
+                    class="modal-box"
+                    data-test="modal-box"
+                    role="dialog"
+                    aria-modal="true"
+                    tabindex="-1"
+                    @keydown="handleKeydown"
+                >
+                    <button
+                        class="btn-close-x"
+                        data-test="modal-close"
+                        aria-label="Close the modal"
+                        @click="closeModal"
+                    >
                         ✕
                     </button>
 
