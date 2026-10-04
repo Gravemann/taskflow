@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { RecycleScroller } from 'vue-virtual-scroller'
 import { defineAsyncComponent, onMounted, ref, useTemplateRef } from 'vue'
-import TaskCard from '@/components/TaskCard.vue'
+import { TaskCard, TaskStatsPanel } from '@/entities/task'
 import BaseModal from '@/components/BaseModal.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { useModal } from '@/composables/useModal.ts'
 import { useTasksContext } from '@/constants/injectionKeys.ts'
-import type { Task } from '@/types/task'
-import { generateFakeTasks } from '@/utils/generateFakeTasks'
-import { useLocalStorage } from '@vueuse/core'
 import BaseButton from '@/components/BaseButton.vue'
+import ToggleAllCheckbox from '@/components/ToggleAllCheckbox.vue'
+import TaskForm from '@/components/TaskForm.vue'
+import { usePerfTestTasks } from '@/composables/usePerfTestTasks'
+import { useRouter } from 'vue-router'
 
 const {
     isLoading,
@@ -22,6 +23,8 @@ const {
     fetchTasks,
 } = useTasksContext()
 
+const { perfTestTasks, runPerfTest } = usePerfTestTasks()
+
 const { isModalOpen, open: openModal, close: closeModal } = useModal()
 
 const newTaskTitle = ref('')
@@ -30,17 +33,15 @@ const baseInputRef = useTemplateRef<InstanceType<typeof BaseInput>>('baseInputRe
 
 const TaskAnalytics = defineAsyncComponent(() => import('@/components/TaskAnalytics.vue'))
 
+const router = useRouter()
+
 function addTask() {
     addTaskToList(newTaskTitle.value)
     newTaskTitle.value = ''
 }
 
-const isPerfTestActive = useLocalStorage('taskflow-perf-test-active', false)
-const perfTestTasks = ref<Task[] | null>(isPerfTestActive.value ? generateFakeTasks(10000) : null)
-
-function runPerfTest() {
-    perfTestTasks.value = perfTestTasks.value ? null : generateFakeTasks(10000)
-    isPerfTestActive.value = !isPerfTestActive.value
+function goToTaskDetail (id: number) {
+    router.push({ name: 'task-detail', params: { id } })
 }
 
 onMounted(() => {
@@ -88,49 +89,17 @@ onMounted(() => {
             :priority="task.priority"
             @toggle-status="toggleStatus"
             @delete="onDelete"
+            @select="goToTaskDetail"
         />
     </TransitionGroup>
 
     <p v-else class="loading-text" data-test="loading-text">Tasks are loading</p>
 
-    <div class="task-stats">
-        <div class="stat-item total">
-            {{ $t('tasks.total') }}: <span>{{ taskStats.total }}</span>
-        </div>
-        <div class="stat-item done">
-            {{ $t('tasks.done') }}: <span>{{ taskStats.done }}</span>
-        </div>
-        <div class="stat-item in-progress">
-            {{ $t('tasks.inProgress') }}: <span>{{ taskStats.inProgress }}</span>
-        </div>
-        <div class="stat-item todo">
-            {{ $t('tasks.todo') }}: <span>{{ taskStats.todo }}</span>
-        </div>
-    </div>
+    <TaskStatsPanel :stats="taskStats" />
 
-    <div v-if="sortedTasks.length > 0" class="toggle-all-container">
-        <label class="checkbox-label">
-            <input
-                v-model="allTasksDone"
-                type="checkbox"
-                class="checkbox-input"
-                data-test="mark-all-checkbox"
-            />
-            <span class="checkbox-text">{{ $t('tasks.markAllDone') }}</span>
-        </label>
-    </div>
+    <ToggleAllCheckbox v-if="sortedTasks.length > 0" v-model="allTasksDone"/>
 
-    <form class="task-form" data-test="task-form" @submit.prevent="addTask">
-        <textarea
-            v-model.trim="newTaskTitle"
-            type="text"
-            :placeholder="$t('tasks.textarea')"
-            class="task-textarea"
-            data-test="task-textarea"
-            @keydown.ctrl.enter="addTask"
-        />
-        <BaseButton type="submit" variant="primary">{{ $t('tasks.addTask') }}</BaseButton>
-    </form>
+    <TaskForm v-model.trim="newTaskTitle" @add-task="addTask"/>
 
     <BaseInput
         ref="baseInputRef"
@@ -177,66 +146,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.task-form {
-    margin-top: 20px;
-    display: flex;
-    gap: 10px;
-}
-
-.task-textarea {
-    width: 100%;
-    min-height: 60px;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-family: inherit;
-    font-size: 14px;
-    resize: vertical;
-    margin-bottom: 10px;
-    box-sizing: border-box;
-}
-
-.task-textarea:focus {
-    border-color: #41b883;
-    outline: none;
-}
-
-.task-stats {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #f8f9fa;
-    padding: 12px;
-    border-radius: 6px;
-    margin-top: 15px;
-    margin-bottom: 20px;
-    border: 1px solid #e9ecef;
-    font-size: 13px;
-    font-weight: 500;
-    color: #6c757d;
-}
-
-.stat-item span {
-    font-weight: 700;
-    color: #212529;
-}
-
-.stat-item.total span {
-    color: #007bff;
-}
-
-.stat-item.done span {
-    color: #28a745;
-}
-
-.stat-item.in-progress span {
-    color: #fd7e14;
-}
-
-.stat-item.todo span {
-    color: #6c757d;
-}
-
 .task-list {
     padding: 0;
     margin: 0;
@@ -311,42 +220,5 @@ onMounted(() => {
     padding: 20px 0;
     text-align: center;
     margin: 0;
-}
-
-.toggle-all-container {
-    display: flex;
-    align-items: center;
-    margin: 15px 0;
-    padding: 10px;
-    background-color: #f9f9f9;
-    border-radius: 6px;
-    border: 1px solid #eee;
-}
-
-.checkbox-label {
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    user-select: none;
-    font-size: 14px;
-    color: #2c3e50;
-    width: 100%;
-}
-
-.checkbox-input {
-    width: 18px;
-    height: 18px;
-    cursor: pointer;
-    accent-color: #41b883;
-    margin-right: 10px;
-}
-
-.checkbox-text {
-    font-weight: 500;
-    transition: color 0.2s ease;
-}
-
-.checkbox-label:hover .checkbox-text {
-    color: #41b883;
 }
 </style>

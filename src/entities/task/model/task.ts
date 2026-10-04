@@ -7,3 +7,10 @@ export interface Task {
     status: TaskStatus
     priority: TaskPriority
 }
+
+export interface TaskStats {
+    total: number
+    todo: number
+    inProgress: number
+    done: number
+}

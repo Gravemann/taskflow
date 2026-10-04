@@ -1,4 +1,4 @@
-import type { Task, TaskPriority, TaskStatus } from '@/types/task'
+import type { Task, TaskPriority, TaskStatus } from '@/entities/task/model/task'
 
 const STATUSES: TaskStatus[] = ['todo', 'in-progress', 'done']
 const PRIORITIES: TaskPriority[] = ['low', 'medium', 'high']

@@ -3,7 +3,7 @@ import { mount, RouterLinkStub } from '@vue/test-utils'
 import { TasksKey } from '@/constants/injectionKeys'
 import { createMockTasksContext } from '@/test-utils/mockTasksContext'
 import { ref } from 'vue'
-import type { Task } from '@/types/task.ts'
+import type { Task } from '@/entities/task/model/task.ts'
 import TaskDetailView from './TaskDetailView.vue'
 
 vi.mock('vue-router', () => ({

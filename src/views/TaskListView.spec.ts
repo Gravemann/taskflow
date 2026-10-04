@@ -3,7 +3,7 @@ import TaskListView from './TaskListView.vue'
 import { TasksKey } from '@/constants/injectionKeys'
 import { createMockTasksContext } from '@/test-utils/mockTasksContext'
 import { computed, defineComponent, nextTick, ref } from 'vue'
-import TaskCard from '@/components/TaskCard.vue'
+import { TaskCard } from '@/entities/task'
 import BaseModal from '@/components/BaseModal.vue'
 
 vi.mock('@/components/TaskAnalytics.vue', () => ({
@@ -84,7 +84,7 @@ describe('TaskListView', () => {
 
     it('checks mark all as done checkbox', async () => {
         const allTasksDone = ref<boolean>(false)
-        const wrapper = shallowMount(TaskListView, {
+        const wrapper = mount(TaskListView, {
             global: {
                 provide: {
                     [TasksKey]: createMockTasksContext({

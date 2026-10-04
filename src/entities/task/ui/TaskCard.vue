@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import type { TaskPriority, TaskStatus } from '@/types/task'
-import { useRouter } from 'vue-router'
-import BaseButton from './BaseButton.vue';
-
-const router = useRouter()
+import type { TaskPriority, TaskStatus } from '@/entities/task/model/task.ts'
+import BaseButton from '@/components/BaseButton.vue'
 
 defineOptions({
     name: 'TaskCard',
@@ -19,6 +16,7 @@ const props = defineProps<{
 const emit = defineEmits<{
     'toggle-status': [id: number]
     delete: [id: number]
+    select: [id: number]
 }>()
 
 function handleDelete() {
@@ -30,7 +28,7 @@ function toggleStatus() {
 }
 
 function goToDetail() {
-    router.push({ name: 'task-detail', params: { id: props.id } })
+    emit('select', props.id)
 }
 </script>
 

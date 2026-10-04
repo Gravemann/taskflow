@@ -1,6 +1,6 @@
 import { ref, computed, watch } from 'vue'
-import { useApi } from './useApi'
-import type { Task } from '@/types/task'
+import { useApi } from '@/composables/useApi'
+import type { Task } from '@/entities/task/model/task'
 
 export function useTasks() {
     const { data, error, isLoading, execute } = useApi<Task[]>('/tasks')

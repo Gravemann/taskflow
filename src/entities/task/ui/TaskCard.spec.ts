@@ -1,18 +1,5 @@
-import { beforeEach } from 'node:test'
 import TaskCard from './TaskCard.vue'
 import { mount } from '@vue/test-utils'
-
-const mockPush = vi.fn()
-
-vi.mock('vue-router', () => ({
-    useRouter: () => ({
-        push: mockPush,
-    }),
-}))
-
-beforeEach(() => {
-    mockPush.mockClear()
-})
 
 describe('TaskCard', () => {
     it('checks that card correctly appears in DOM with valid title and priority', () => {
@@ -111,7 +98,7 @@ describe('TaskCard', () => {
         expect(wrapper.emitted('delete')![0]).toEqual([1])
     })
 
-    it('checks that clicking the card navigates to task detail', () => {
+    it('checks that clicking the card emit select event', () => {
         const wrapper = mount(TaskCard, {
             props: {
                 id: 1,
@@ -123,7 +110,8 @@ describe('TaskCard', () => {
 
         wrapper.find('.task-card').trigger('click')
 
-        expect(mockPush).toHaveBeenCalledWith({ name: 'task-detail', params: { id: 1 } })
+        expect(wrapper.emitted('select')).toHaveLength(1)
+        expect(wrapper.emitted('select')![0]).toEqual([1])
     })
 
     it('checks that clicking .btn-status or .btn-delete does not trigger goToDetail', () => {
@@ -139,6 +127,6 @@ describe('TaskCard', () => {
         wrapper.find('[data-test="btn-delete"]').trigger('click')
         wrapper.find('[data-test="btn-status"]').trigger('click')
 
-        expect(mockPush).not.toHaveBeenCalled()
+        expect(wrapper.emitted('select')).toBeUndefined()
     })
 })

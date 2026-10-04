@@ -1,5 +1,5 @@
 import type { TasksContext } from '@/constants/injectionKeys'
-import type { Task } from '@/types/task'
+import type { Task } from '@/entities/task/model/task'
 import { computed, ref } from 'vue'
 
 export function createMockTasksContext(overrides?: Partial<TasksContext>): TasksContext {
