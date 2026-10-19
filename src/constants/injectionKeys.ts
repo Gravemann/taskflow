@@ -1,4 +1,4 @@
-import type { Task } from '@/entities/task/model/task'
+import type { Task } from '@/entities/task'
 import { inject, type ComputedRef, type DeepReadonly, type InjectionKey, type Ref } from 'vue'
 
 export interface TasksContext {

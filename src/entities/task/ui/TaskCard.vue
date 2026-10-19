@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TaskPriority, TaskStatus } from '@/entities/task/model/task.ts'
+import type { TaskPriority, TaskStatus } from '../model/task'
 import BaseButton from '@/components/BaseButton.vue'
 
 defineOptions({

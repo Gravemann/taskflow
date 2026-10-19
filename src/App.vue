@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { provide, readonly, watch } from 'vue'
-import { useTasks } from '@/entities/task/model/useTasks'
+import { useTasks } from '@/entities/task'
 import { TasksKey } from '@/constants/injectionKeys.ts'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useRouter } from 'vue-router'

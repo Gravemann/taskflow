@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TaskStats } from '@/entities/task/model/task'
+import type { TaskStats } from '../model/task'
 
 defineProps<{
     stats: TaskStats
