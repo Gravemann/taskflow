@@ -1,9 +1,9 @@
-import { useApi } from "@/composables/useApi";
-import type { Task } from "./task";
-import { ref, watch } from "vue";
+import { useApi } from '@/composables/useApi'
+import type { Task } from './task'
+import { ref, watch } from 'vue'
 
 export function useTasksCore() {
-    const { data, error, isLoading, execute  } = useApi<Task[]>('/tasks')
+    const { data, error, isLoading, execute } = useApi<Task[]>('/tasks')
 
     const tasks = ref<Task[]>([])
 

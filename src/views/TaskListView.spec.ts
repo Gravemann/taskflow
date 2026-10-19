@@ -3,8 +3,8 @@ import TaskListView from './TaskListView.vue'
 import { TasksKey } from '@/constants/injectionKeys'
 import { createMockTasksContext } from '@/test-utils/mockTasksContext'
 import { computed, defineComponent, nextTick, ref } from 'vue'
-import { TaskCard } from '@/entities/task'
 import BaseModal from '@/components/BaseModal.vue'
+import { TaskCard} from '@/entities/task'
 
 vi.mock('@/components/TaskAnalytics.vue', () => ({
     default: defineComponent({
@@ -76,6 +76,9 @@ describe('TaskListView', () => {
                         ]),
                     }),
                 },
+                stubs: {
+                    ErrorBoundary: false
+                }
             },
         })
 
@@ -200,6 +203,9 @@ describe('TaskListView', () => {
                         ]),
                     }),
                 },
+                stubs: {
+                    ErrorBoundary: false
+                }
             },
         })
 
@@ -237,6 +243,9 @@ describe('TaskListView', () => {
                         ]),
                     }),
                 },
+                stubs: {
+                    ErrorBoundary: false
+                }
             },
         })
 

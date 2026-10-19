@@ -1,5 +1,5 @@
-import type { Ref } from "vue";
-import type { Task } from "./task";
+import type { Ref } from 'vue'
+import type { Task } from './task'
 
 export function useTasksActions(tasks: Ref<Task[]>) {
     function addTask(title: string) {

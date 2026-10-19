@@ -1,5 +1,5 @@
-import { computed, type Ref } from "vue"
-import type { Task } from "./task"
+import { computed, type Ref } from 'vue'
+import type { Task } from './task'
 
 export function useTasksUI(tasks: Ref<Task[]>) {
     const taskStats = computed(() => {
