@@ -11,6 +11,7 @@ import ToggleAllCheckbox from '@/components/ToggleAllCheckbox.vue'
 import TaskForm from '@/components/TaskForm.vue'
 import { usePerfTestTasks } from '@/composables/usePerfTestTasks'
 import { useRouter } from 'vue-router'
+import { ErrorBoundary } from '@/shared/ui'
 
 const {
     isLoading,
@@ -80,17 +81,26 @@ onMounted(() => {
     </RecycleScroller>
 
     <TransitionGroup v-else-if="!isLoading" name="task-list" tag="ul" class="task-list">
-        <TaskCard
+        <ErrorBoundary
             v-for="task in sortedTasks"
-            :id="task.id"
             :key="task.id"
-            :title="task.title"
-            :status="task.status"
-            :priority="task.priority"
-            @toggle-status="toggleStatus"
-            @delete="onDelete"
-            @select="goToTaskDetail"
-        />
+        >
+            <TaskCard
+                :id="task.id"
+                :title="task.title"
+                :status="task.status"
+                :priority="task.priority"
+                @toggle-status="toggleStatus"
+                @delete="onDelete"
+                @select="goToTaskDetail"
+            />
+
+            <template #fallback>
+                <li class="task-card-error" data-test="card-error">
+                    ⚠️ Task render failed
+                </li>
+            </template>
+        </ErrorBoundary>
     </TransitionGroup>
 
     <p v-else class="loading-text" data-test="loading-text">Tasks are loading</p>
@@ -220,5 +230,21 @@ onMounted(() => {
     padding: 20px 0;
     text-align: center;
     margin: 0;
+}
+
+.task-card-error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #ef4444;
+    border-radius: 8px;
+    color: #dc2626;
+    font-size: 0.95rem;
+    font-weight: 500;
+    box-sizing: border-box;
 }
 </style>
