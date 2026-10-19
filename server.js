@@ -23,6 +23,17 @@ server.post('/login', (req, res) => {
     })
 })
 
+server.use('/tasks', (req, res, next) => {
+    setTimeout(next, 800)
+})
+
+server.use('/tasks/:id', (req, res, next) => {
+    if (req.params.id === '999' && ['PATCH', 'DELETE'].includes(req.method)) {
+        return res.status(500).json({ message: 'Simulated server error' })
+    }
+    next()
+})
+
 server.use(router)
 server.listen(3001, () => {
     console.log('Mock-server is running at 3001 port')
