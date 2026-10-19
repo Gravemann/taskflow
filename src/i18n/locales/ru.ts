@@ -16,7 +16,7 @@ export default {
     baseinputPlaceholder: 'Тест V-model',
     previewLabel: 'Предпросмотр:',
     previewText: 'Введите ваш текст здесь',
-    focusButton: '🎯 Сфокусировать поле ввода',
+    focusButton: '🎯 Сфокусировать на поле ввода',
     openModal: 'Открыть модальное окно',
     headerText: 'Тест',
     fallback: 'Загрузка...',

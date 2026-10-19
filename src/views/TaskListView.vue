@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { RecycleScroller } from 'vue-virtual-scroller'
-import { defineAsyncComponent, onMounted, ref, useTemplateRef } from 'vue'
+import { defineAsyncComponent, onMounted, ref } from 'vue'
 import { TaskCard, TaskStatsPanel } from '@/entities/task'
 import BaseModal from '@/components/BaseModal.vue'
-import BaseInput from '@/components/BaseInput.vue'
 import { useModal } from '@/composables/useModal.ts'
 import { useTasksContext } from '@/constants/injectionKeys.ts'
 import BaseButton from '@/components/BaseButton.vue'
 import ToggleAllCheckbox from '@/components/ToggleAllCheckbox.vue'
 import TaskForm from '@/components/TaskForm.vue'
-import { usePerfTestTasks } from '@/composables/usePerfTestTasks'
 import { useRouter } from 'vue-router'
 import { ErrorBoundary } from '@/shared/ui'
+import PerfTestList from '@/components/PerfTestList.vue'
+import BaseInputPreview from '@/components/BaseInputPreview.vue'
 
 const {
     isLoading,
@@ -24,13 +23,11 @@ const {
     fetchTasks,
 } = useTasksContext()
 
-const { perfTestTasks, runPerfTest } = usePerfTestTasks()
-
 const { isModalOpen, open: openModal, close: closeModal } = useModal()
 
 const newTaskTitle = ref('')
-const testText = ref('')
-const baseInputRef = useTemplateRef<InstanceType<typeof BaseInput>>('baseInputRef')
+
+const perfValue = ref<boolean>()
 
 const TaskAnalytics = defineAsyncComponent(() => import('@/components/TaskAnalytics.vue'))
 
@@ -45,42 +42,19 @@ function goToTaskDetail (id: number) {
     router.push({ name: 'task-detail', params: { id } })
 }
 
+function perfAssignment(value: boolean) {
+    perfValue.value = value
+}
+
 onMounted(() => {
     fetchTasks()
 })
 </script>
 
 <template>
-    <BaseButton
-        variant="warning"
-        :disabled="isLoading"
-        data-test="perf-test-btn"
-        @click="runPerfTest"
-    >
-        <span class="icon">⚡</span>
-        <span>{{ perfTestTasks ? $t('tasks.abortTest') : $t('tasks.loadTest') }}</span>
-    </BaseButton>
+    <PerfTestList :is-loading="isLoading" @toggle-perf-tasks="perfAssignment" />
 
-    <RecycleScroller
-        v-if="!isLoading && perfTestTasks"
-        v-slot="{ item }"
-        class="virtual-list"
-        :class="{ 'is-benchmark': perfTestTasks }"
-        :items="perfTestTasks"
-        :item-size="71"
-        key-field="id"
-    >
-        <TaskCard
-            :id="item.id"
-            :title="item.title"
-            :status="item.status"
-            :priority="item.priority"
-            @toggle-status="toggleStatus"
-            @delete="onDelete"
-        />
-    </RecycleScroller>
-
-    <TransitionGroup v-else-if="!isLoading" name="task-list" tag="ul" class="task-list">
+    <TransitionGroup v-if="!isLoading && !perfValue" name="task-list" tag="ul" class="task-list">
         <ErrorBoundary
             v-for="task in sortedTasks"
             :key="task.id"
@@ -103,7 +77,7 @@ onMounted(() => {
         </ErrorBoundary>
     </TransitionGroup>
 
-    <p v-else class="loading-text" data-test="loading-text">Tasks are loading</p>
+    <p v-else-if="isLoading" class="loading-text" data-test="loading-text">Tasks are loading</p>
 
     <TaskStatsPanel :stats="taskStats" />
 
@@ -111,22 +85,7 @@ onMounted(() => {
 
     <TaskForm v-model.trim="newTaskTitle" @add-task="addTask"/>
 
-    <BaseInput
-        ref="baseInputRef"
-        v-model="testText"
-        :placeholder="$t('tasks.baseinputPlaceholder')"
-        data-test="preview-input"
-    />
-    <div class="preview-box">
-        <span class="preview-label">{{ $t('tasks.previewLabel') }}</span>
-        <p class="preview-text" data-test="preview-text">
-            {{ testText || $t('tasks.previewText') }}
-        </p>
-    </div>
-
-    <BaseButton variant="dark" data-test="focus-button" @click="baseInputRef?.focus()">
-        {{ $t('tasks.focusButton') }}
-    </BaseButton>
+    <BaseInputPreview />
 
     <BaseButton variant="outline" data-test="trigger-modal-button" @click="openModal">
         {{ $t('tasks.openModal') }}
@@ -181,47 +140,6 @@ onMounted(() => {
 .task-list-leave-active {
     position: absolute;
     width: 100%;
-}
-
-.virtual-list {
-    height: 45vh;
-    overflow-y: auto;
-}
-
-.virtual-list.is-benchmark {
-    overflow-y: auto;
-}
-
-.virtual-list.is-benchmark :deep(.task-card) {
-    pointer-events: none;
-}
-
-.preview-box {
-    width: 100%;
-    margin: 12px 0 16px 0;
-    background-color: #f8f9fa;
-    border-left: 4px solid #007bff;
-    padding: 10px 14px;
-    border-radius: 0 6px 6px 0;
-    text-align: left;
-    box-sizing: border-box;
-}
-
-.preview-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #6c757d;
-    font-weight: 700;
-    display: block;
-    margin-bottom: 2px;
-}
-
-.preview-text {
-    font-size: 14px;
-    color: #212529;
-    margin: 0;
-    word-break: break-all;
 }
 
 .loading-text {
