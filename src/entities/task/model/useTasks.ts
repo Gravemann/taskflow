@@ -3,7 +3,7 @@ import { useTasksCore } from './useTasksCore'
 import { useTasksUI } from './useTasksUI'
 
 export function useTasks() {
-    const { tasks, error, isLoading, fetchTasks } = useTasksCore()
+    const { tasks, error, isLoading, isError } = useTasksCore()
     const { taskStats, sortedTasks, allTasksDone } = useTasksUI(tasks)
     const { addTask, onDelete, toggleStatus } = useTasksActions(tasks)
 
@@ -11,12 +11,12 @@ export function useTasks() {
         tasks,
         error,
         isLoading,
-        fetchTasks,
+        isError,
         taskStats,
         sortedTasks,
         allTasksDone,
         addTask,
         onDelete,
-        toggleStatus,
+        toggleStatus
     }
 }

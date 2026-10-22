@@ -11,16 +11,19 @@ onErrorCaptured((err) => {
 </script>
 
 <template>
-    <slot v-if="hasError" name="fallback">
-        <div class="boundary-fallback" data-test="default-error-boundary">
-            ⚠️Render failed
-        </div>
-    </slot>
-    
-    <slot v-else />
+    <div class="error-boundary">
+        <slot v-if="hasError" name="fallback">
+            <div class="boundary-fallback" data-test="default-error-boundary">
+                ⚠️Render failed
+            </div>
+        </slot>
+        
+        <slot v-else />
+    </div>
 </template>
 
 <style scoped>
+
 .boundary-fallback {
     display: flex;
     align-items: center;

@@ -10,7 +10,6 @@ export interface TasksContext {
     addTask: (title: string) => void
     toggleStatus: (taskId: number) => void
     onDelete: (taskId: number) => void
-    fetchTasks: () => Promise<void>
 }
 
 export const TasksKey: InjectionKey<TasksContext> = Symbol('tasksKey')
@@ -20,3 +19,4 @@ export function useTasksContext(): TasksContext {
     if (!context) throw new Error('useTasksContext must be used within App.vue component')
     return context
 }
+

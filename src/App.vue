@@ -16,7 +16,6 @@ const {
     addTask,
     toggleStatus,
     onDelete,
-    fetchTasks,
 } = useTasks()
 
 provide(TasksKey, {
@@ -28,7 +27,6 @@ provide(TasksKey, {
     addTask,
     toggleStatus,
     onDelete,
-    fetchTasks,
 })
 
 const router = useRouter()

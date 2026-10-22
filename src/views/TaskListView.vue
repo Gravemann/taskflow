@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, ref } from 'vue'
+import { defineAsyncComponent, ref, watch } from 'vue'
 import { TaskCard, TaskStatsPanel } from '@/entities/task'
 import BaseModal from '@/components/BaseModal.vue'
 import { useModal } from '@/composables/useModal.ts'
@@ -20,7 +20,6 @@ const {
     addTask: addTaskToList,
     toggleStatus,
     onDelete,
-    fetchTasks,
 } = useTasksContext()
 
 const { isModalOpen, open: openModal, close: closeModal } = useModal()
@@ -46,9 +45,10 @@ function perfAssignment(value: boolean) {
     perfValue.value = value
 }
 
-onMounted(() => {
-    fetchTasks()
+watch(sortedTasks, (newVal) => {
+    console.log('sortedTasks length changed:', newVal.length)
 })
+
 </script>
 
 <template>
