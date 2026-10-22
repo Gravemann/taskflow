@@ -1,4 +1,7 @@
-import { useApi } from '@/composables/useApi'
+import api from '@/api/client'
+import type { ClientError, NetworkError, ServerError, ValidationError } from '@/types/api'
+import { useMutation } from '@tanstack/vue-query'
+import axios from 'axios'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
@@ -21,23 +24,55 @@ export const useAuthStore = defineStore(
 
         const isAuthenticated = computed(() => Boolean(token.value))
 
-        const {
-            data: loginData,
-            error: loginError,
-            isLoading,
-            execute: executeLogin,
-        } = useApi<LoginResponse>('/login', 'post')
+        const loginMutation = useMutation({
+            mutationFn: async (credentials: LoginCredentials) => {
+                try {
+                    return await api.post<LoginResponse>('/login', credentials)
+                } catch (e) {
+                    if (axios.isAxiosError(e)) {
+                        if (!e.response) {
+                            const networkError: NetworkError = {
+                                type: 'network',
+                                message: 'Check your internet connection',
+                            }
+                            throw networkError
+                        } else if (e.response.status >= 500) {
+                            const serverError: ServerError = {
+                                type: 'server',
+                                message: 'Server is currently unavailable, please try later',
+                            }
+                            throw serverError
+                        } else if (e.response.status === 422) {
+                            const validationError: ValidationError = {
+                                type: 'validation',
+                                message: e.response.data.message,
+                                fields: e.response.data.errors,
+                            }
+                            throw validationError
+                        } else {
+                            const clientError: ClientError = {
+                                type: 'client',
+                                message: e.response.data.message || 'Unexpected error occured',
+                            }
+                            throw clientError
+                        }
+                    }
+                    throw e
+                }
+            },
+            onSuccess: (response) => {
+                if (response.data) {
+                    token.value = response.data.token
+                    user.value = response.data.user
+                    lastLoginAt.value = new Date()
+                }
+            },
+        })
+
+        const isLoading = computed(() => loginMutation.isPending.value)
 
         async function login(credentials: LoginCredentials) {
-            await executeLogin(credentials)
-
-            if (loginError.value) throw loginError.value
-
-            if (loginData.value) {
-                token.value = loginData.value.token
-                user.value = loginData.value.user
-                lastLoginAt.value = new Date()
-            }
+            await loginMutation.mutateAsync(credentials)
         }
 
         function logout() {
