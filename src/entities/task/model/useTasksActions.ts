@@ -93,9 +93,7 @@ export function useTasksActions(tasks: Ref<Task[]>) {
                 if (!oldList) return []
                 
                 return oldList.filter((t) => t.id !== taskId)
-            })
-            console.log('after setQueryData, cache now:', queryClient.getQueryData<Task[]>(['tasks'])?.length)
-            
+            })            
             return { previousTasks }
         },
         onError: (_error, _variables, context) => {

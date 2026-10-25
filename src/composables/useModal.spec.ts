@@ -1,20 +1,6 @@
-import { createApp } from 'vue'
 import { useModal } from './useModal'
+import { withSetup } from '@/test-utils/withSetup'
 
-export function withSetup<T>(composable: () => T): [T, ReturnType<typeof createApp>] {
-    let result!: T
-
-    const app = createApp({
-        setup() {
-            result = composable()
-            return () => {}
-        },
-    })
-
-    app.mount(document.createElement('div'))
-
-    return [result, app]
-}
 
 it('checks that the original state of modal is false', () => {
     const [modal] = withSetup(() => useModal())

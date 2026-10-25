@@ -26,7 +26,7 @@ export default defineConfig({
         environment: 'jsdom',
         clearMocks: true,
         setupFiles: ['./vitest.setup.ts'],
-        exclude: ['e2e/**', 'node_modules/**'],
+        exclude: ['e2e/**', 'node_modules/**', 'src/examples/docs/**'],
         coverage: {
             include: ['src/**/*.{ts,vue}'],
             exclude: ['src/main.ts', 'src/**/*.spec.ts', 'src/router/**', 'src/types/**'],

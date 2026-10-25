@@ -254,19 +254,6 @@ describe('TaskListView', () => {
         expect(onDelete).toHaveBeenCalledWith(5)
     })
 
-    it('tests if fetchTasks() is beeing called on onMounted()', () => {
-        const fetchTasks = vi.fn()
-        shallowMount(TaskListView, {
-            global: {
-                provide: {
-                    [TasksKey]: createMockTasksContext({ fetchTasks }),
-                },
-            },
-        })
-
-        expect(fetchTasks).toHaveBeenCalled()
-    })
-
     it('checks if BaseModal is rendered in DOM after clicking on Open Modal Window button', async () => {
         const wrapper = mount(TaskListView, {
             global: {

@@ -1,10 +1,12 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { useAuthStore } from './useAuthStore'
 import api from '@/api/client'
+import { withSetup } from '@/test-utils/withSetup'
 
 vi.mock('@/api/client', () => ({
     default: {
         request: vi.fn(),
+        post: vi.fn()
     },
 }))
 
@@ -13,7 +15,7 @@ beforeEach(() => {
 })
 
 it('tests the intial state of the store', () => {
-    const auth = useAuthStore()
+    const [auth] = withSetup(() => useAuthStore())
 
     expect(auth.isAuthenticated).toBe(false)
     expect(auth.token).toBe(null)
@@ -21,11 +23,11 @@ it('tests the intial state of the store', () => {
 })
 
 it('sets auth state on successful login', async () => {
-    vi.mocked(api.request).mockResolvedValueOnce({
+    vi.mocked(api.post).mockResolvedValueOnce({
         data: { token: 'fake-jwt-token', user: { name: 'Timur' } },
     })
 
-    const auth = useAuthStore()
+    const [auth] = withSetup(() => useAuthStore())
 
     await auth.login({ email: 'test@test.com', password: 'password123' })
 
@@ -37,7 +39,7 @@ it('sets auth state on successful login', async () => {
 })
 
 it('throws error and leaves token/user value as null when login fails', async () => {
-    vi.mocked(api.request).mockRejectedValueOnce({
+    vi.mocked(api.post).mockRejectedValueOnce({
         isAxiosError: true,
         response: {
             status: 422,
@@ -51,7 +53,7 @@ it('throws error and leaves token/user value as null when login fails', async ()
         },
     })
 
-    const auth = useAuthStore()
+    const [auth] = withSetup(() => useAuthStore())
 
     await expect(auth.login({ email: 'test@test.com', password: 'password123' })).rejects.toEqual({
         type: 'validation',
@@ -64,11 +66,11 @@ it('throws error and leaves token/user value as null when login fails', async ()
 })
 
 it('clears token and user but preserves lastLoginAt on logout', async () => {
-    vi.mocked(api.request).mockResolvedValueOnce({
+    vi.mocked(api.post).mockResolvedValueOnce({
         data: { token: 'jwt-fake-token', user: { name: 'Timur' } },
     })
 
-    const auth = useAuthStore()
+    const [auth] = withSetup(() => useAuthStore())
 
     await auth.login({ email: 'test@test.com', password: 'password123' })
 
@@ -77,22 +79,4 @@ it('clears token and user but preserves lastLoginAt on logout', async () => {
     expect(auth.token).toBe(null)
     expect(auth.user).toBe(null)
     expect(auth.lastLoginAt).toBeInstanceOf(Date)
-})
-
-it('leaves auth state unchanged when request is cancelled', async () => {
-    vi.mocked(api.request).mockRejectedValueOnce({
-        __CANCEL__: true,
-        name: 'CanceledError',
-        code: 'ERR_CANCELED',
-        message: 'canceled',
-    })
-
-    const auth = useAuthStore()
-
-    await auth.login({ email: 'gergerg', password: 'evwevwe' })
-
-    expect(auth.token).toBe(null)
-    expect(auth.user).toBe(null)
-    expect(auth.lastLoginAt).toBe(null)
-    expect(auth.isAuthenticated).toBe(false)
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref, watch } from 'vue'
+import { defineAsyncComponent, ref } from 'vue'
 import { TaskCard, TaskStatsPanel } from '@/entities/task'
 import BaseModal from '@/components/BaseModal.vue'
 import { useModal } from '@/composables/useModal.ts'
@@ -44,10 +44,6 @@ function goToTaskDetail (id: number) {
 function perfAssignment(value: boolean) {
     perfValue.value = value
 }
-
-watch(sortedTasks, (newVal) => {
-    console.log('sortedTasks length changed:', newVal.length)
-})
 
 </script>
 
