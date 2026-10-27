@@ -10,6 +10,7 @@ import { useLocalStorage } from '@vueuse/core'
 const {
     tasks,
     isLoading,
+    isConnected,
     taskStats,
     sortedTasks,
     allTasksDone,
@@ -21,6 +22,7 @@ const {
 provide(TasksKey, {
     tasks: readonly(tasks),
     isLoading: readonly(isLoading),
+    isConnected: readonly(isConnected),
     taskStats,
     sortedTasks,
     allTasksDone,

@@ -3,7 +3,7 @@ import type { Task } from './task'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import api from '@/api/client'
 
-export function useTasksActions(tasks: Ref<Task[]>) {
+export function useTasksActions(tasks: Ref<Task[]>, isConnected: Ref<boolean>) {
     const queryClient = useQueryClient()
 
     const addTaskMutation = useMutation({
@@ -35,7 +35,7 @@ export function useTasksActions(tasks: Ref<Task[]>) {
             queryClient.setQueryData(['tasks'], context?.previousTasks)
         },
         onSettled: () => {
-            queryClient.invalidateQueries({ queryKey: ['tasks'] })
+            if (isConnected.value === false) queryClient.invalidateQueries({ queryKey: ['tasks'] })
         }
     })
 
@@ -70,7 +70,7 @@ export function useTasksActions(tasks: Ref<Task[]>) {
             queryClient.setQueryData(['tasks'], context?.previousTasks)
         }, 
         onSettled: () => {
-            queryClient.invalidateQueries({ queryKey: ['tasks'] })
+            if (isConnected.value === false) queryClient.invalidateQueries({ queryKey: ['tasks'] })
         }
     })
 
@@ -100,7 +100,7 @@ export function useTasksActions(tasks: Ref<Task[]>) {
             queryClient.setQueryData(['tasks'], context?.previousTasks)
         },
         onSettled: () => {
-            queryClient.invalidateQueries({ queryKey: ['tasks'] })
+            if (isConnected.value === false) queryClient.invalidateQueries({ queryKey: ['tasks'] })
         }
     })
 

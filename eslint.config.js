@@ -7,7 +7,7 @@ import vueTsEslintConfig from '@vue/eslint-config-typescript'
 
 export default [
     {
-        ignores: ['public/mockServiceWorker.js', 'dist/**', 'coverage/**'],
+        ignores: ['public/mockServiceWorker.js', 'dist/**', 'coverage/**', 'server.js'],
     },
     ...pluginVue.configs['flat/recommended'],
     ...vueTsEslintConfig(),

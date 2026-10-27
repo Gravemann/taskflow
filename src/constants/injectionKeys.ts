@@ -4,6 +4,7 @@ import { inject, type ComputedRef, type DeepReadonly, type InjectionKey, type Re
 export interface TasksContext {
     readonly tasks: DeepReadonly<Ref<Task[]>>
     readonly isLoading: DeepReadonly<Ref<boolean>>
+    readonly isConnected: DeepReadonly<Ref<boolean>>
     taskStats: ComputedRef<{ total: number; done: number; inProgress: number; todo: number }>
     sortedTasks: ComputedRef<Task[]>
     allTasksDone: Ref<boolean>
