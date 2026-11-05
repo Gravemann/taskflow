@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const model = defineModel<boolean>()
-
+defineProps<{ readonly: boolean }>()
 </script>
 
 <template>
@@ -10,6 +10,7 @@ const model = defineModel<boolean>()
                 v-model="model"
                 type="checkbox"
                 class="checkbox-input"
+                :disabled="readonly"
                 data-test="mark-all-checkbox"
             />
             <span class="checkbox-text">{{ $t('tasks.markAllDone') }}</span>
