@@ -44,7 +44,7 @@ watch(perfTestTasks, (newValue) => {
         <TaskCard
             :id="item.id"
             :title="item.title"
-            :status="item.status"
+            :is-done="false"
             :priority="item.priority"
         />
     </RecycleScroller>

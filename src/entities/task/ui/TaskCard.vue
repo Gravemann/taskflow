@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TaskPriority, TaskStatus } from '../model/task'
+import type { TaskPriority } from '../model/task'
 import BaseButton from '@/components/BaseButton.vue'
 
 defineOptions({
@@ -9,7 +9,7 @@ defineOptions({
 const props = defineProps<{
     id: number
     title: string
-    status: TaskStatus
+    isDone: boolean
     priority: TaskPriority
 }>()
 
@@ -34,14 +34,14 @@ function goToDetail() {
 
 <template>
     <li class="task-card" data-test="task-card" :class="`priority-${priority}`" @click="goToDetail">
-        <span class="task-title" data-test="task-title" :class="{ 'is-done': status === 'done' }">
+        <span class="task-title" data-test="task-title" :class="{ 'is-done': isDone }">
             {{ title }} - {{ priority }}
         </span>
         <div class="task-actions">
             <button
+                v-if="!isDone"
                 class="btn-status"
                 data-test="btn-status"
-                :class="{ 'btn-status-done': status === 'done' }"
                 @click.stop="toggleStatus"
             >
                 ✓
@@ -74,6 +74,8 @@ function goToDetail() {
     /* Дополнительные стили для красоты (границы и тень) */
     border: 1px solid #e0e0e0;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    box-sizing: border-box;
 
     /* Включаем флекс, чтобы раскидать текст и кнопки по краям */
     display: flex;
@@ -134,11 +136,5 @@ function goToDetail() {
 
 .btn-status:hover {
     background-color: #e0e0e0;
-}
-
-/* Если статус задачи "done" — красим кнопку галочки в зеленый */
-.btn-status-done {
-    background-color: #52c41a !important;
-    color: white !important;
 }
 </style>

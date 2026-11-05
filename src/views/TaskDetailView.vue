@@ -4,9 +4,10 @@ import { useRoute } from 'vue-router'
 import { useTasksContext } from '@/constants/injectionKeys'
 
 const route = useRoute()
-const { tasks } = useTasksContext()
+const { tasks, lists } = useTasksContext()
 
 const task = computed(() => tasks.value.find((t) => t.id === Number(route.params.id)))
+const taskList = computed(() => lists.value.find((l) => l.id === task.value?.listId))
 </script>
 
 <template>
@@ -16,9 +17,9 @@ const task = computed(() => tasks.value.find((t) => t.id === Number(route.params
         </h2>
 
         <div class="task-meta">
-            <span class="meta-label">Status:</span>
-            <span class="meta-value" :class="`status-${task.status}`" data-test="task-status">
-                {{ task.status }}
+            <span class="meta-label">List:</span>
+            <span class="meta-value" :class="{ 'is-done': taskList?.isDoneColumn }" data-test="task-list-title">
+                {{ taskList?.title }}
             </span>
         </div>
 
@@ -30,7 +31,7 @@ const task = computed(() => tasks.value.find((t) => t.id === Number(route.params
 
     <p v-else class="not-found-text" data-test="not-found-text">Task not found.</p>
 
-    <router-link :to="{ name: 'task-list' }" class="back-link"> ← Back to list </router-link>
+    <router-link :to="{ name: 'board' }" class="back-link"> ← Back to board </router-link>
 </template>
 
 <style scoped>
@@ -80,13 +81,12 @@ const task = computed(() => tasks.value.find((t) => t.id === Number(route.params
 }
 
 /* Выделение статуса (под твою палитру) */
-.status-done {
+.is-done {
     color: #28a745;
     background-color: rgba(40, 167, 69, 0.1);
 }
 
-.status-todo,
-.status-in-progress {
+:not(.is-done) {
     color: #fd7e14;
     background-color: rgba(253, 126, 20, 0.1);
 }

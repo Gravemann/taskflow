@@ -1,30 +1,25 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue'
-import { TaskCard, TaskStatsPanel } from '@/entities/task'
 import BaseModal from '@/components/BaseModal.vue'
 import { useModal } from '@/composables/useModal.ts'
 import { useTasksContext } from '@/constants/injectionKeys.ts'
 import BaseButton from '@/components/BaseButton.vue'
-import ToggleAllCheckbox from '@/components/ToggleAllCheckbox.vue'
-import TaskForm from '@/components/TaskForm.vue'
 import { useRouter } from 'vue-router'
 import { ErrorBoundary } from '@/shared/ui'
 import PerfTestList from '@/components/PerfTestList.vue'
-import BaseInputPreview from '@/components/BaseInputPreview.vue'
+import { ListColumn } from '@/entities/list'
 
 const {
+    tasks,
+    lists,
     isLoading,
     taskStats,
-    sortedTasks,
-    allTasksDone,
-    addTask: addTaskToList,
-    toggleStatus,
+    moveToDone,
+    addTask,
     onDelete,
 } = useTasksContext()
 
 const { isModalOpen, open: openModal, close: closeModal } = useModal()
-
-const newTaskTitle = ref('')
 
 const perfValue = ref<boolean>()
 
@@ -32,56 +27,43 @@ const TaskAnalytics = defineAsyncComponent(() => import('@/components/TaskAnalyt
 
 const router = useRouter()
 
-function addTask() {
-    addTaskToList(newTaskTitle.value)
-    newTaskTitle.value = ''
-}
-
-function goToTaskDetail (id: number) {
+function goToTaskDetail(id: number) {
     router.push({ name: 'task-detail', params: { id } })
 }
 
 function perfAssignment(value: boolean) {
     perfValue.value = value
 }
-
 </script>
 
 <template>
     <PerfTestList :is-loading="isLoading" @toggle-perf-tasks="perfAssignment" />
 
-    <TransitionGroup v-if="!isLoading && !perfValue" name="task-list" tag="ul" class="task-list">
+    <div v-if="!isLoading && !perfValue" class="board">
         <ErrorBoundary
-            v-for="task in sortedTasks"
-            :key="task.id"
+            v-for="list in lists"
+            :key="list.id"
         >
-            <TaskCard
-                :id="task.id"
-                :title="task.title"
-                :status="task.status"
-                :priority="task.priority"
-                @toggle-status="toggleStatus"
+            <ListColumn
+                :list="list"
+                :tasks="tasks"
+                @add-task="addTask"
+                @move-to-done="moveToDone"
                 @delete="onDelete"
-                @select="goToTaskDetail"
+                @select-task="goToTaskDetail"
             />
 
             <template #fallback>
-                <li class="task-card-error" data-test="card-error">
-                    ⚠️ Task render failed
-                </li>
+                <div class="list-column-error" data-test="column-error">
+                    ⚠️ List render failed
+                </div>
             </template>
         </ErrorBoundary>
-    </TransitionGroup>
+    </div>
 
     <p v-else-if="isLoading" class="loading-text" data-test="loading-text">Tasks are loading</p>
 
-    <TaskStatsPanel :stats="taskStats" />
-
-    <ToggleAllCheckbox v-if="sortedTasks.length > 0" v-model="allTasksDone"/>
-
-    <TaskForm v-model.trim="newTaskTitle" @add-task="addTask"/>
-
-    <BaseInputPreview />
+    <p data-test="total-count">{{ $t('tasks.total') }}: {{ taskStats.total }}</p>
 
     <BaseButton variant="outline" data-test="trigger-modal-button" @click="openModal">
         {{ $t('tasks.openModal') }}
@@ -111,31 +93,33 @@ function perfAssignment(value: boolean) {
 </template>
 
 <style scoped>
-.task-list {
-    padding: 0;
-    margin: 0;
-    position: relative;
-    list-style: none;
-}
-
-.task-list-enter-active,
-.task-list-leave-active {
-    transition: all 0.35s ease;
-}
-
-.task-list-enter-from,
-.task-list-leave-to {
-    opacity: 0;
-    transform: translateX(-30px);
-}
-
-.task-list-move {
-    transition: transform 0.35s ease;
-}
-
-.task-list-leave-active {
-    position: absolute;
+.board {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    align-items: flex-start;
+    overflow-x: auto;
     width: 100%;
+    padding-bottom: 16px; /* Запас снизу под горизонтальный скроллбар */
+}
+
+/* Стили для скроллбара доски (опционально, для красоты) */
+.board::-webkit-scrollbar {
+    height: 8px;
+}
+
+.board::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.board::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+}
+
+.board::-webkit-scrollbar-thumb:hover {
+    background: #aaa;
 }
 
 .loading-text {
@@ -146,19 +130,17 @@ function perfAssignment(value: boolean) {
     margin: 0;
 }
 
-.task-card-error {
+.list-column-error {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1rem 1.25rem;
-    margin-bottom: 0.75rem;
+    padding: 1rem;
     background-color: #fef2f2;
     border: 1px solid #fecaca;
-    border-left: 4px solid #ef4444;
     border-radius: 8px;
     color: #dc2626;
     font-size: 0.95rem;
     font-weight: 500;
-    box-sizing: border-box;
+    min-width: 280px;
 }
 </style>
