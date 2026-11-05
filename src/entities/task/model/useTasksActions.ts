@@ -1,19 +1,23 @@
-import { type Ref } from 'vue'
+import { computed, type Ref } from 'vue'
 import type { Task } from './task'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import api from '@/api/client'
+import type { List } from '@/entities/list'
 
-export function useTasksActions(tasks: Ref<Task[]>, isConnected: Ref<boolean>) {
+export function useTasksActions(tasks: Ref<Task[]>, lists: Ref<List[]>, isConnected: Ref<boolean>) {
     const queryClient = useQueryClient()
 
+    const doneListIds = computed(() => lists.value.filter((l) => l.isDoneColumn).map((l) => l.id))
+
     const addTaskMutation = useMutation({
-        mutationFn: (title: string) =>
+        mutationFn: (variables: { title: string, listId: number }) =>
             api.post<Task>('/tasks', {
-                title,
-                status: 'todo',
-                priority: 'medium'
+                title: variables.title,
+                listId: variables.listId,
+                priority: 'medium',
+                order: tasks.value.filter((t) => t.listId === variables.listId).length
             }),
-        onMutate: async (title: string) => {
+        onMutate: async (variables: { title: string; listId: number }) => {
             await queryClient.cancelQueries({ queryKey: ['tasks'] })
 
             const previousTasks = queryClient.getQueryData<Task[]>(['tasks'])
@@ -22,9 +26,10 @@ export function useTasksActions(tasks: Ref<Task[]>, isConnected: Ref<boolean>) {
                 if (!oldList) return []
                 const newTask: Task = {
                     id: Date.now(),
-                    title,
-                    status: 'todo',
-                    priority: 'medium'
+                    title: variables.title,
+                    listId: variables.listId,
+                    priority: 'medium',
+                    order: oldList.filter((t) => t.listId === variables.listId).length
                 }
                 return [...oldList, newTask]
             })
@@ -39,17 +44,17 @@ export function useTasksActions(tasks: Ref<Task[]>, isConnected: Ref<boolean>) {
         }
     })
 
-    function addTask(title: string) {
+    function addTask(title: string, listId: number) {
         if (!title) return
-        addTaskMutation.mutate(title)
+        addTaskMutation.mutate({ title, listId })
     }
 
-    const toggleStatusMutation = useMutation({
-        mutationFn: (task: Task) => 
-            api.patch<Task>(`/tasks/${task.id}`, {
-                status: task.status === 'done' ? 'todo' : 'done',
+    const moveToDoneMutation = useMutation({
+        mutationFn: (variables: { taskId: number, targetListId: number }) => 
+            api.patch<Task>(`/tasks/${variables.taskId}`, {
+                listId: variables.targetListId
             }),
-        onMutate: async (task: Task) => {
+        onMutate: async (variables: { taskId: number, targetListId: number }) => {
             await queryClient.cancelQueries({ queryKey: ['tasks'] })
 
             const previousTasks = queryClient.getQueryData<Task[]>(['tasks'])
@@ -58,8 +63,8 @@ export function useTasksActions(tasks: Ref<Task[]>, isConnected: Ref<boolean>) {
                 if (!oldList) return []
 
                 return oldList.map((t) => 
-                    t.id === task.id
-                        ? { ...t, status: t.status === 'done' ? 'todo' : 'done' }
+                    t.id === variables.taskId
+                        ? { ...t, listId: variables.targetListId }
                         : t
                 )
             })
@@ -74,11 +79,12 @@ export function useTasksActions(tasks: Ref<Task[]>, isConnected: Ref<boolean>) {
         }
     })
 
-    function toggleStatus(taskId: number) {
+    function moveToDone(taskId: number) {
         const task = tasks.value.find((t) => t.id === taskId)
-            if (task) {
-                toggleStatusMutation.mutate(task)
-            }
+        const targetListId = doneListIds.value[0]
+            if (!task || targetListId === undefined) return
+            if (doneListIds.value.includes(task.listId)) return
+            moveToDoneMutation.mutate({ taskId, targetListId })
     }
 
     const onDeleteMutation = useMutation({
@@ -109,5 +115,5 @@ export function useTasksActions(tasks: Ref<Task[]>, isConnected: Ref<boolean>) {
         onDeleteMutation.mutate(taskId)
     }
 
-    return { addTask, toggleStatus, onDelete }
+    return { addTask, moveToDone, onDelete }
 }

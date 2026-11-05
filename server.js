@@ -3,10 +3,24 @@ import { WebSocket, WebSocketServer } from 'ws'
 
 const server = jsonServer.create()
 
+const BROADCAST_EVENTS = {
+    boards: 'board',
+    lists: 'list',
+    tasks: 'task'
+}
+
 const router = jsonServer.router('db.json')
 router.render = (req, res) => {
-    if (req.path.startsWith('/tasks') && ['POST', 'DELETE', 'PATCH'].includes(req.method)) {
-        broadcast({ type: 'tasks:updated', payload: router.db.get('tasks').value() })
+
+    const resource = Object.keys(BROADCAST_EVENTS).find((r) => req.path.startsWith(`/${r}`))
+    if (resource && ['POST', 'DELETE', 'PATCH'].includes(req.method)) {
+        const entity = BROADCAST_EVENTS[resource]
+        const action = { POST: 'created', PATCH: 'updated', DELETE: 'deleted' }[req.method]
+        const id = Number(req.path.split('/').filter(Boolean).pop())
+        broadcast({ 
+            type: `${entity}:${action}`, 
+            payload: req.method === 'DELETE' ? { id } : res.locals.data 
+        })
     }
     res.jsonp(res.locals.data)
 }
@@ -32,7 +46,7 @@ server.post('/login', (req, res) => {
     })
 })
 
-server.use('/tasks', (req, res, next) => {
+server.use(['/boards','/lists', '/tasks'], (req, res, next) => {
     setTimeout(next, 800)
 })
 

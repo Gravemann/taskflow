@@ -1,34 +1,89 @@
 {
-  "tasks": [
+  "boards": [
     {
       "id": 1,
-      "title": "Настроить проект",
-      "status": "todo",
-      "priority": "low"
+      "title": "TaskFlow"
+    }
+  ],
+  "lists": [
+    {
+      "id": 1,
+      "boardId": 1,
+      "title": "To Do",
+      "order": 0,
+      "isDoneColumn": false
     },
     {
       "id": 2,
-      "title": "Сделать компонент TaskCard",
-      "status": "todo",
-      "priority": "high"
+      "boardId": 1,
+      "title": "In Progress",
+      "order": 1,
+      "isDoneColumn": false
     },
     {
-      "title": "geg",
-      "status": "todo",
-      "priority": "medium",
-      "id": 1003
+      "id": 3,
+      "boardId": 1,
+      "title": "Done",
+      "order": 2,
+      "isDoneColumn": true
+    }
+  ],
+  "tasks": [
+    {
+      "id": 1,
+      "listId": 1,
+      "title": "Research Vue Query patterns",
+      "priority": "high",
+      "order": 0
     },
     {
-      "title": "ffwf",
-      "status": "todo",
+      "id": 2,
+      "listId": 1,
+      "title": "Set up db.json schema",
       "priority": "medium",
-      "id": 1005
+      "order": 1
     },
     {
-      "title": "уаца",
-      "status": "todo",
+      "id": 3,
+      "listId": 1,
+      "title": "Write component tests",
+      "priority": "low",
+      "order": 2
+    },
+    {
+      "id": 4,
+      "listId": 2,
+      "title": "Implement useTasksCore",
+      "priority": "high",
+      "order": 0
+    },
+    {
+      "id": 5,
+      "listId": 2,
+      "title": "Refactor useLists",
       "priority": "medium",
-      "id": 1006
+      "order": 1
+    },
+    {
+      "id": 6,
+      "listId": 3,
+      "title": "Migrate to TanStack Query",
+      "priority": "high",
+      "order": 0
+    },
+    {
+      "id": 7,
+      "listId": 3,
+      "title": "Add WebSocket sync",
+      "priority": "medium",
+      "order": 1
+    },
+    {
+      "id": 8,
+      "listId": 3,
+      "title": "Fix lint-staged hang on Windows",
+      "priority": "low",
+      "order": 2
     }
   ]
 }
