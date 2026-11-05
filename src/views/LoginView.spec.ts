@@ -135,7 +135,7 @@ describe('LoginView', () => {
         await waitForValidation()
 
         expect(mockLogin).toHaveBeenCalledWith({ email: 'test@test.com', password: 'password123' })
-        expect(mockPush).toHaveBeenCalledWith({ name: 'task-list' })
+        expect(mockPush).toHaveBeenCalledWith({ name: 'board' })
     })
 
     it('tests server validation error', async () => {

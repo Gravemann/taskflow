@@ -5,8 +5,8 @@ const routes: RouteRecordRaw[] = [
     { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue') },
     {
         path: '/',
-        name: 'task-list',
-        component: () => import('@/views/TaskListView.vue'),
+        name: 'board',
+        component: () => import('@/views/BoardView.vue'),
         meta: { requiresAuth: true },
     },
     {

@@ -61,7 +61,7 @@ watch(password, () => {
 const onSubmit = handleSubmit(async (values) => {
     try {
         await authStore.login(values)
-        router.push({ name: 'task-list' })
+        router.push({ name: 'board' })
     } catch (e) {
         if (isApiError(e) && e.type === 'validation') {
             Object.entries(e.fields).forEach(([field, messages]) => {
