@@ -1,19 +1,37 @@
 <script setup lang="ts">
-withDefaults(defineProps<{
-    variant?: 'primary' | 'danger' | 'warning' | 'ghost' | 'outline' | 'dark'
-    type?: 'button' | 'submit' | 'reset'
-    disabled?: boolean
-}>(), {
-    variant: 'primary',
-    type: 'button',
-    disabled: false
-})
+withDefaults(
+    defineProps<{
+        variant?:
+            | 'primary'
+            | 'danger'
+            | 'warning'
+            | 'ghost'
+            | 'outline'
+            | 'dark'
+            | 'dashed'
+            | 'icon'
+            | 'action'
+        size?: 'md' | 'sm'
+        type?: 'button' | 'submit' | 'reset'
+        disabled?: boolean
+    }>(),
+    {
+        variant: 'primary',
+        size: 'md',
+        type: 'button',
+        disabled: false,
+    }
+)
 
 defineOptions({ inheritAttrs: true })
 </script>
 
 <template>
-    <button :type="type" :disabled="disabled" :class="['base-btn', `base-btn--${variant}`]">
+    <button
+        :type="type"
+        :disabled="disabled"
+        :class="['base-btn', `base-btn--${variant}`, `base-btn--${size}`]"
+    >
         <slot />
     </button>
 </template>
@@ -38,6 +56,16 @@ defineOptions({ inheritAttrs: true })
     opacity: 0.6;
     cursor: not-allowed;
     transform: none;
+}
+
+.base-btn--sm {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.base-btn--md {
+    padding: 8px 16px;
+    font-size: 14px;
 }
 
 .base-btn--primary {
@@ -124,5 +152,80 @@ defineOptions({ inheritAttrs: true })
 
 .base-btn--dark:hover:not(:disabled) {
     background-color: #41b883;
+}
+
+.base-btn--dashed {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    background-color: transparent;
+    color: #64748b;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.base-btn--dashed:hover:not(:disabled) {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border-color: #94a3b8;
+}
+
+.base-btn--icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: #f0f0f0;
+    color: #666;
+    border: none;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.base-btn--icon:hover:not(:disabled) {
+    background-color: #e0e0e0;
+    color: #333;
+}
+
+.base-btn--action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+    background-color: transparent;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    color: #64748b;
+    font-size: 16px;
+}
+
+.base-btn--action.base-btn--sm {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+}
+
+.base-btn--action.base-btn--md {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+}
+
+.base-btn--action:hover:not(:disabled) {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border-color: #94a3b8;
 }
 </style>
