@@ -42,7 +42,7 @@ function mountBoardView(contextOverrides?: Parameters<typeof createMockTasksCont
 }
 
 it('shows the loading text while isLoading is true', () => {
-    const { wrapper } = mountBoardView({ isLoading: true } as any)
+    const { wrapper } = mountBoardView({ isLoading: ref(true) })
 
     expect(wrapper.find('[data-test="loading-text"]').exists()).toBe(true)
     expect(wrapper.find('.board').exists()).toBe(false)
@@ -56,7 +56,7 @@ it('shows the total task count from taskStats', () => {
     const { wrapper } = mountBoardView({
         tasks,
         taskStats: computed(() => ({ total: tasks.value.length })),
-    } as any)
+    })
 
     expect(wrapper.find('[data-test="total-count"]').text()).toContain('2')
 })
@@ -98,7 +98,7 @@ it('renders a list column for each list', () => {
         { id: 1, boardId: 1, title: 'To do', order: 0 },
         { id: 2, boardId: 1, title: 'In progress', order: 1 },
     ])
-    const { wrapper } = mountBoardView({ lists } as any)
+    const { wrapper } = mountBoardView({ lists })
 
     expect(wrapper.findAllComponents({ name: 'ListColumn' })).toHaveLength(2)
 })
@@ -108,7 +108,7 @@ it('sorts done columns to the end', () => {
         { id: 1, boardId: 1, title: 'Done', order: 0, isDoneColumn: true },
         { id: 2, boardId: 1, title: 'To do', order: 1 },
     ])
-    const { wrapper } = mountBoardView({ lists } as any)
+    const { wrapper } = mountBoardView({ lists })
 
     const columns = wrapper.findAllComponents({ name: 'ListColumn' })
     expect(columns[0].props('list').title).toBe('To do')
@@ -146,7 +146,7 @@ it('closes the list form when it emits cancel', async () => {
 })
 
 it('shows the column skeleton while a list is being created or updated', () => {
-    const { wrapper } = mountBoardView({ isCreatingList: true } as any)
+    const { wrapper } = mountBoardView({ isCreatingList: ref(true) })
 
     expect(wrapper.find('[data-test="column-skeleton"]').exists()).toBe(true)
 })
@@ -162,16 +162,18 @@ it('hides the task filter bar and board while perf test mode is active', async (
 
 it('calls addTask when a list column emits add-task', async () => {
     const lists = ref<List[]>([{ id: 1, boardId: 1, title: 'To do', order: 0 }])
-    const { wrapper, context } = mountBoardView({ lists } as any)
+    const { wrapper, context } = mountBoardView({ lists })
 
-    await wrapper.findComponent({ name: 'ListColumn' }).vm.$emit('add-task', 'Buy milk', 'medium', 1)
+    await wrapper
+        .findComponent({ name: 'ListColumn' })
+        .vm.$emit('add-task', 'Buy milk', 'medium', 1)
 
     expect(context.addTask).toHaveBeenCalledWith('Buy milk', 'medium', 1)
 })
 
 it('calls deleteTasksByListId then deleteList when a list column emits delete-by-list-id', async () => {
     const lists = ref<List[]>([{ id: 1, boardId: 1, title: 'To do', order: 0 }])
-    const context = createMockTasksContext({ lists } as any)
+    const context = createMockTasksContext({ lists })
     vi.mocked(context.deleteTasksByListId).mockResolvedValue(undefined)
 
     const queryClient = new QueryClient({
@@ -195,7 +197,7 @@ it('calls deleteTasksByListId then deleteList when a list column emits delete-by
 
 it('navigates to task detail when a list column emits select-task', async () => {
     const lists = ref<List[]>([{ id: 1, boardId: 1, title: 'To do', order: 0 }])
-    const { wrapper } = mountBoardView({ lists } as any)
+    const { wrapper } = mountBoardView({ lists })
 
     await wrapper.findComponent({ name: 'ListColumn' }).vm.$emit('select-task', 5)
 
@@ -208,7 +210,7 @@ it('filters tasks by search query', async () => {
         { id: 2, listId: 1, title: 'Walk dog', priority: 'low', order: 1, tagIds: [] },
     ])
     const lists = ref<List[]>([{ id: 1, boardId: 1, title: 'To do', order: 0 }])
-    const { wrapper } = mountBoardView({ tasks, lists } as any)
+    const { wrapper } = mountBoardView({ tasks, lists })
 
     await wrapper.findComponent({ name: 'TaskFilterBar' }).vm.$emit('update:search', 'milk')
 
@@ -222,9 +224,11 @@ it('filters tasks by selected priorities', async () => {
         { id: 2, listId: 1, title: 'b', priority: 'high', order: 1, tagIds: [] },
     ])
     const lists = ref<List[]>([{ id: 1, boardId: 1, title: 'To do', order: 0 }])
-    const { wrapper } = mountBoardView({ tasks, lists } as any)
+    const { wrapper } = mountBoardView({ tasks, lists })
 
-    await wrapper.findComponent({ name: 'TaskFilterBar' }).vm.$emit('update:priorityFilter', ['high'])
+    await wrapper
+        .findComponent({ name: 'TaskFilterBar' })
+        .vm.$emit('update:priorityFilter', ['high'])
 
     const listColumn = wrapper.findComponent({ name: 'ListColumn' })
     expect(listColumn.props('tasks')).toEqual([tasks.value[1]])
@@ -236,7 +240,7 @@ it('sorts tasks by priority ascending', async () => {
         { id: 2, listId: 1, title: 'b', priority: 'low', order: 1, tagIds: [] },
     ])
     const lists = ref<List[]>([{ id: 1, boardId: 1, title: 'To do', order: 0 }])
-    const { wrapper } = mountBoardView({ tasks, lists } as any)
+    const { wrapper } = mountBoardView({ tasks, lists })
 
     await wrapper.findComponent({ name: 'TaskFilterBar' }).vm.$emit('update:prioritySort', 'asc')
 
@@ -248,7 +252,7 @@ it('removes a deleted tag from affected tasks before deleting the tag', async ()
     const tasks = ref<Task[]>([
         { id: 1, listId: 1, title: 'a', priority: 'low', order: 0, tagIds: [1, 2] },
     ])
-    const { wrapper, context } = mountBoardView({ tasks } as any)
+    const { wrapper, context } = mountBoardView({ tasks })
 
     await wrapper.find('[data-test="trigger-modal-tags"]').trigger('click')
     await wrapper.findComponent({ name: 'TagsView' }).vm.$emit('delete-tag', 1)
@@ -263,7 +267,7 @@ it('computes usage count per tag for the tags modal', async () => {
         { id: 2, listId: 1, title: 'b', priority: 'low', order: 1, tagIds: [1] },
     ])
     const tags = ref<Tag[]>([{ id: 1, boardId: 1, name: 'urgent', color: 'red' }])
-    const { wrapper } = mountBoardView({ tasks, tags } as any)
+    const { wrapper } = mountBoardView({ tasks, tags })
 
     await wrapper.find('[data-test="trigger-modal-tags"]').trigger('click')
 
