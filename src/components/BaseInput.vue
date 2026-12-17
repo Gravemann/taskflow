@@ -40,9 +40,7 @@ defineExpose({ focus })
 .custom-input {
     width: 100%;
     box-sizing: border-box;
-    /* Чтобы паддинги не разрывали инпут наружу */
     margin: 12px 0 0 0;
-    /* Просто отступ сверху, без auto */
     padding: 10px 14px;
     font-size: 14px;
     color: #495057;
@@ -56,14 +54,11 @@ defineExpose({ focus })
     display: block;
 }
 
-/* Эффект при клике внутрь инпута */
 .custom-input:focus {
     border-color: #007bff;
     box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
-    /* Мягкое синее свечение */
 }
 
-/* Стиль для плейсхолдера */
 .custom-input::placeholder {
     color: #adb5bd;
     opacity: 1;
