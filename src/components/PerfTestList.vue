@@ -29,14 +29,13 @@ watch(perfTestTasks, (newValue) => {
         @click="runPerfTest"
     >
         <span class="icon">⚡</span>
-        <span>{{ perfTestTasks ? $t('tasks.abortTest') : $t('tasks.loadTest') }}</span>
+        <span>{{ perfTestTasks ? $t('perf.abortTest') : $t('perf.loadTest') }}</span>
     </BaseButton>
 
     <RecycleScroller
         v-if="!isLoading && perfTestTasks"
         v-slot="{ item }"
         class="virtual-list"
-        :class="{ 'is-benchmark': perfTestTasks }"
         :items="perfTestTasks"
         :item-size="71"
         key-field="id"
@@ -46,6 +45,7 @@ watch(perfTestTasks, (newValue) => {
             :title="item.title"
             :is-done="false"
             :priority="item.priority"
+            :tags="[]"
         />
     </RecycleScroller>
 </template>

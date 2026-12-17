@@ -7,19 +7,27 @@ import { useAuthStore } from '@/stores/useAuthStore.ts'
 import BaseInput from '@/components/BaseInput.vue'
 import { isApiError } from '@/utils/isApiError'
 import { ref, watch } from 'vue'
+import BaseButton from '@/components/BaseButton.vue'
+import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const { locale } = useI18n()
 
 const showPassword = ref(false)
+
+function setLocale(nextLocale: 'en' | 'ru') {
+    locale.value = nextLocale
+    localStorage.setItem('locale', nextLocale)
+}
 
 function togglePasswordVisibility() {
     showPassword.value = !showPassword.value
 }
 
 const schema = z.object({
-    email: z.string().min(1, 'Email is required').email('Incorrect email'),
-    password: z.string().min(1, 'Password is required'),
+    email: z.string().min(1, 'auth.emailRequired').email('auth.emailInvalid'),
+    password: z.string().min(1, 'auth.passwordRequired'),
 })
 
 const validationSchema = toTypedSchema(schema)
@@ -77,101 +85,140 @@ const onSubmit = handleSubmit(async (values) => {
 <template>
     <div class="login-container">
         <div class="login-card">
-            <h3 class="login-title">Login</h3>
+            <div class="login-header">
+                <h3 class="login-title">{{ $t('auth.title') }}</h3>
 
-            <form class="login-form" data-test="login-form" @submit.prevent="onSubmit">
-                <div class="form-group">
-                    <BaseInput
-                        v-model.trim="email"
-                        type="email"
-                        data-test="email"
-                        placeholder="Email"
-                        :class="{ 'is-invalid': errors.email }"
-                        @blur="emailAttrs.onBlur"
-                    />
-                    <transition name="fade">
-                        <span v-if="errors.email" style="color: red" data-test="email-error">
-                            {{ errors.email }}
-                        </span>
-                    </transition>
+                <div class="locale-switcher" role="group" aria-label="Language selector" data-test="locale-switcher">
+                    <BaseButton
+                        variant="ghost"
+                        type="button"
+                        size="sm"
+                        class="locale-btn"
+                        :class="{ 'is-active': locale === 'en' }"
+                        data-test="locale-en"
+                        @click="setLocale('en')"
+                    >
+                        <svg width="16" height="12" viewBox="0 0 60 30" aria-hidden="true">
+                            <rect width="60" height="30" fill="#012169" />
+                            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
+                            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3" />
+                            <path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10" />
+                            <path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6" />
+                        </svg>
+                        <span>EN</span>
+                    </BaseButton>
+                    <BaseButton
+                        variant="ghost"
+                        type="button"
+                        size="sm"
+                        class="locale-btn"
+                        :class="{ 'is-active': locale === 'ru' }"
+                        data-test="locale-ru"
+                        @click="setLocale('ru')"
+                    >
+                        <svg width="16" height="12" viewBox="0 0 9 6" aria-hidden="true">
+                            <rect width="9" height="2" y="0" fill="#fff" />
+                            <rect width="9" height="2" y="2" fill="#0039A6" />
+                            <rect width="9" height="2" y="4" fill="#D52B1E" />
+                        </svg>
+                        <span>RU</span>
+                    </BaseButton>
                 </div>
+            </div>
 
-                <div class="form-group">
-                    <div class="password-wrapper">
+                <form class="login-form" data-test="login-form" @submit.prevent="onSubmit">
+                    <div class="form-group">
                         <BaseInput
-                            v-model="password"
-                            :type="showPassword ? 'text' : 'password'"
-                            data-test="password"
-                            placeholder="Password"
+                            v-model.trim="email"
+                            type="email"
+                            data-test="email"
+                            :placeholder="$t('auth.emailPlaceholder')"
                             :class="{ 'is-invalid': errors.email }"
-                            @blur="passwordAttrs.onBlur"
+                            @blur="emailAttrs.onBlur"
                         />
-
-                        <button
-                            type="button"
-                            class="btn-toggle-password"
-                            data-test="toggle-password"
-                            :title="showPassword ? 'Hide password' : 'Show password'"
-                            tabindex="-1"
-                            @click="togglePasswordVisibility"
-                        >
-                            <!-- Иконка: Глаз открыт (когда пароль виден) -->
-                            <svg
-                                v-if="showPassword"
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            >
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                <circle cx="12" cy="12" r="3" />
-                            </svg>
-
-                            <!-- Иконка: Глаз зачеркнут (когда пароль скрыт) -->
-                            <svg
-                                v-else
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            >
-                                <path
-                                    d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                                />
-                                <line x1="1" y1="1" x2="23" y2="23" />
-                            </svg>
-                        </button>
+                        <transition name="fade">
+                            <span v-if="errors.email" style="color: red" data-test="email-error">
+                                {{ $t(errors.email) }}
+                            </span>
+                        </transition>
                     </div>
 
-                    <transition name="fade">
-                        <span v-if="errors.password" style="color: red" data-test="password-error">
-                            {{ errors.password }}
-                        </span>
-                    </transition>
-                </div>
+                    <div class="form-group">
+                        <div class="password-wrapper">
+                            <BaseInput
+                                v-model="password"
+                                :type="showPassword ? 'text' : 'password'"
+                                data-test="password"
+                                :placeholder="$t('auth.passwordPlaceholder')"
+                                :class="{ 'is-invalid': errors.password }"
+                                @blur="passwordAttrs.onBlur"
+                            />
 
-                <button
-                    type="submit"
-                    :disabled="isSubmitting"
-                    class="btn-submit"
-                    data-test="submit-button"
-                >
-                    <span v-if="isSubmitting" class="spinner" />
-                    {{ isSubmitting ? 'Logging in...' : 'Login' }}
-                </button>
-            </form>
+                            <button
+                                type="button"
+                                class="btn-toggle-password"
+                                data-test="toggle-password"
+                                :title="showPassword ? $t('auth.hidePassword') : $t('auth.showPassword')"
+                                tabindex="-1"
+                                @click="togglePasswordVisibility"
+                            >
+                                <!-- Иконка: Глаз открыт (когда пароль виден) -->
+                                <svg
+                                    v-if="showPassword"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+
+                                <!-- Иконка: Глаз зачеркнут (когда пароль скрыт) -->
+                                <svg
+                                    v-else
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path
+                                        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                                    />
+                                    <line x1="1" y1="1" x2="23" y2="23" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <transition name="fade">
+                            <span v-if="errors.password" style="color: red" data-test="password-error">
+                                {{ $t(errors.password) }}
+                            </span>
+                        </transition>
+                    </div>
+
+                    <button
+                        type="submit"
+                        :disabled="isSubmitting"
+                        class="btn-submit"
+                        data-test="submit-button"
+                    >
+                        <span v-if="isSubmitting" class="spinner" />
+                        {{ isSubmitting ? $t('auth.submitting') : $t('auth.submit') }}
+                    </button>
+                </form>
+            </div>
         </div>
-    </div>
 </template>
 
 <style scoped>
@@ -182,9 +229,46 @@ const onSubmit = handleSubmit(async (values) => {
     padding: 20px 0;
 }
 
+.login-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.locale-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.locale-btn.base-btn {
+    gap: 6px;
+}
+
+.locale-btn.base-btn--ghost:hover:not(:disabled),
+.locale-btn.base-btn--ghost.is-active {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+    color: #0f172a;
+}
+
+.locale-btn.base-btn--ghost.is-active {
+    font-weight: 600;
+}
+
+.locale-btn svg {
+    display: block;
+    flex-shrink: 0;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
 .login-card {
     width: 100%;
-    background: #f8f9fa; /* Мягкий светлый фон в тон плашек со скриншота */
+    max-width: 360px;
+    background: #f8f9fa;
     border: 1px solid #e9ecef;
     border-radius: 8px;
     padding: 30px 24px;
@@ -192,11 +276,10 @@ const onSubmit = handleSubmit(async (values) => {
 }
 
 .login-title {
-    margin: 0 0 24px 0;
+    margin: 0;
     font-size: 20px;
     font-weight: 600;
     color: #333;
-    text-align: center;
 }
 
 .login-form {
@@ -226,7 +309,7 @@ const onSubmit = handleSubmit(async (values) => {
     justify-content: center;
     align-items: center;
     gap: 8px;
-    background-color: #007bff; /* Тот самый синий цвет твоей кнопки Add Task */
+    background-color: #007bff;
     color: white;
     border: none;
     border-radius: 6px;
@@ -255,10 +338,6 @@ const onSubmit = handleSubmit(async (values) => {
     width: 100%;
 }
 
-/* 
-  Обеспечиваем отступ справа у самого инпута, 
-  чтобы вводимый текст или точки пароля не заезжали под иконку
-*/
 .password-wrapper :deep(input) {
     padding-right: 40px !important;
     width: 100%;
@@ -293,7 +372,6 @@ const onSubmit = handleSubmit(async (values) => {
     outline: none;
 }
 
-/* Анимация плавного появления ошибок */
 .fade-enter-active,
 .fade-leave-active {
     transition: opacity 0.2s ease;
@@ -303,7 +381,6 @@ const onSubmit = handleSubmit(async (values) => {
     opacity: 0;
 }
 
-/* Элементарный лоадер для кнопки */
 .spinner {
     width: 16px;
     height: 16px;

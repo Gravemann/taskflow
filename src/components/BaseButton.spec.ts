@@ -34,6 +34,9 @@ describe('BaseButton', () => {
     'ghost',
     'outline',
     'dark',
+    'dashed',
+    'icon',
+    'action'
   ] as const)('applies the base-btn--%s class for variant="%s"', (variant) => {
     const wrapper = mount(BaseButton, {
       props: { variant },

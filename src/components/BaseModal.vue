@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue'
+import { nextTick, onUnmounted, useTemplateRef, watch } from 'vue'
 
 const FOCUSABLE_SELECTOR =
     'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
@@ -23,7 +23,7 @@ defineSlots<{
 }>()
 
 const modalBoxRef = useTemplateRef<HTMLDivElement>('modalBox')
-const triggerElementRef = ref<HTMLElement | null>(null)
+let triggerElement: HTMLElement | null = null
 
 function closeModal() {
     emit('close')
@@ -69,7 +69,7 @@ watch(
     () => props.isOpen,
     async (newValue) => {
         if (newValue) {
-            triggerElementRef.value = document.activeElement as HTMLElement
+            triggerElement = document.activeElement as HTMLElement
             window.addEventListener('keydown', handleKeydown, { capture: true })
             await nextTick()
 
@@ -82,10 +82,14 @@ watch(
             }
         } else {
             window.removeEventListener('keydown', handleKeydown, { capture: true })
-            triggerElementRef.value?.focus()
+            triggerElement?.focus()
         }
     }
 )
+
+onUnmounted(() => {
+    window.removeEventListener('keydown', handleKeydown, { capture: true })
+})
 </script>
 
 <template>
@@ -104,7 +108,6 @@ watch(
                     role="dialog"
                     aria-modal="true"
                     tabindex="-1"
-                    @keydown="handleKeydown"
                 >
                     <button
                         class="btn-close-x"
@@ -137,14 +140,11 @@ watch(
     position: fixed;
     inset: 0;
     background: rgba(33, 37, 41, 0.4);
-    /* Чуть темнее и мягче */
     backdrop-filter: blur(4px);
-    /* Размытие заднего плана (современно) */
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 999;
-    /* Чтобы модалка всегда была поверх всего */
 }
 
 .modal-box {
@@ -152,21 +152,18 @@ watch(
     background: white;
     padding: 24px;
     border-radius: 12px;
-    /* Чуть мягче скругление */
     width: 100%;
     max-width: 450px;
-    /* Ограничиваем максимальную ширину */
+    max-height: 90vh;
+    overflow-y: auto;
     box-shadow:
         0 10px 25px -5px rgba(0, 0, 0, 0.1),
         0 8px 10px -6px rgba(0, 0, 0, 0.1);
-    /* Дорогая тень */
     display: flex;
     flex-direction: column;
     gap: 16px;
-    /* Одинаковый отступ между хэдером, боди и футером */
 }
 
-/* Шапка модалки */
 .modal-header {
     display: flex;
     align-items: center;
@@ -178,47 +175,53 @@ watch(
     padding-right: 30px;
 }
 
-/* Кнопка-крестик */
 .btn-close-x {
     position: absolute;
-    /* Вырываем из потока */
     top: 14px;
-    /* Выравниваем по высоте хедера */
     right: 16px;
-    /* Прижимаем к правому краю модалки */
     z-index: 10;
-    /* Гарантирует, что кнопка всегда будет кликабельной */
-    background: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    background: transparent;
     border: none;
+    border-radius: 8px;
     font-size: 16px;
-    color: #adb5bd;
+    line-height: 1;
+    color: #64748b;
     cursor: pointer;
-    transition: color 0.2s ease;
-    padding: 4px;
+    transition:
+        color 0.15s ease,
+        background-color 0.15s ease;
 }
 
 .btn-close-x:hover {
-    color: #495057;
+    color: #0f172a;
+    background-color: #f1f5f9;
 }
 
-/* Тело модалки */
+.btn-close-x:focus-visible {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+}
+
 .modal-body {
     font-size: 15px;
     color: #495057;
     line-height: 1.5;
 }
 
-/* Футер модалки */
 .modal-footer {
     display: flex;
     justify-content: flex-end;
-    /* Смещаем кнопку закрытия вправо */
     gap: 12px;
     border-top: 1px solid #e9ecef;
     padding-top: 12px;
 }
 
-/* --- Анимация плавного появления (Vue Transition) --- */
 .fade-enter-active,
 .fade-leave-active {
     transition: opacity 0.25s ease;
@@ -229,7 +232,6 @@ watch(
     transition: transform 0.25s ease;
 }
 
-/* Начальное состояние при появлении / конечное при исчезновении */
 .fade-enter-from,
 .fade-leave-to {
     opacity: 0;
@@ -238,6 +240,5 @@ watch(
 .fade-enter-from .modal-box,
 .fade-leave-to .modal-box {
     transform: scale(0.95) translateY(-10px);
-    /* Модалка красиво вылетает чуть сверху */
 }
 </style>

@@ -25,7 +25,7 @@ describe('BaseInput', () => {
         expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['hello'])
     })
 
-    it('merges custom class with the base custom-input clas', () => {
+    it('merges custom class with the base custom-input class', () => {
         const wrapper = mount(BaseInput, { attrs: { class: 'extra-class' } })
         const input = wrapper.find('input')
 
@@ -50,5 +50,37 @@ describe('BaseInput', () => {
         const wrapper = mount(BaseInput, { props: { modelValue: 'hello' } })
 
         expect(wrapper.find('input').element.value).toBe('hello')
+    })
+
+    it('renders a numeric initial modelValue in the input', () => {
+        const wrapper = mount(BaseInput, { props: { modelValue: 42, type: 'number' } })
+
+        expect(wrapper.find('input').element.value).toBe('42')
+    })
+
+    it('emits update:modelValue with a numeric value when type is number', async () => {
+        const wrapper = mount(BaseInput, { props: { type: 'number' } })
+        const input = wrapper.find('input')
+
+        await input.setValue('99')
+
+        expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([99])
+    })
+
+    it('passes through multiple native attributes at once (type, maxlength) alongside custom class merging', () => {
+        const wrapper = mount(BaseInput, {
+            attrs: { type: 'email', maxlength: '40', class: 'extra-class' },
+        })
+        const input = wrapper.find('input')
+
+        expect(input.attributes('type')).toBe('email')
+        expect(input.attributes('maxlength')).toBe('40')
+        expect(input.classes()).toContain('extra-class')
+    })
+
+    it('passes through the disabled attribute', () => {
+        const wrapper = mount(BaseInput, { attrs: { disabled: true } })
+
+        expect(wrapper.find('input').attributes('disabled')).toBeDefined()
     })
 })
