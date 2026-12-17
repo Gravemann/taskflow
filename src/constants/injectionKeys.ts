@@ -1,5 +1,6 @@
 import type { List } from '@/entities/list'
-import type { Task } from '@/entities/task'
+import type { Tag, TagColor } from '@/entities/tag'
+import type { Task, TaskPriority } from '@/entities/task'
 import { inject, type ComputedRef, type DeepReadonly, type InjectionKey, type Ref } from 'vue'
 
 export interface TasksContext {
@@ -8,10 +9,23 @@ export interface TasksContext {
     readonly isLoading: DeepReadonly<Ref<boolean>>
     readonly isConnected: DeepReadonly<Ref<boolean>>
     taskStats: ComputedRef<{ total: number }>
-    allTasksDone: ComputedRef<boolean>
-    addTask: (title: string, listId: number) => void
+    addList: (title: string) => void
+    updateList: (id: number, title: string) => void
+    deleteList: (id: number) => void
+    isCreatingList: Readonly<Ref<boolean>>
+    isDeletingList: Readonly<Ref<boolean>>
+    isUpdatingList: Readonly<Ref<boolean>>
+    deletingListId: Readonly<Ref<number | null>>
+    addTask: (title: string, priority: TaskPriority, listId: number, tagIds?: number[]) => void
+    updateTask: (id: number, title: string, priority: TaskPriority, tagIds?: number[]) => void
+    deleteTasksByListId: (listId: number) => void
+    reorderTask: (id: number, listId: number, order: number) => void
     moveToDone: (taskId: number) => void
     onDelete: (taskId: number) => void
+    readonly tags: DeepReadonly<Ref<Tag[]>>
+    addTag: (name: string, color: TagColor) => void
+    updateTag: (id: number, name: string, color: TagColor) => void
+    deleteTag: (id:number) => void
 }
 
 export const TasksKey: InjectionKey<TasksContext> = Symbol('tasksKey')
