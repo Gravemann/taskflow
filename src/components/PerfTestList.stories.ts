@@ -7,6 +7,9 @@ const meta: Meta<typeof PerfTestList> = {
     argTypes: {
         isLoading: { control: 'boolean' },
     },
+    beforeEach: () => {
+        localStorage.removeItem('taskflow-perf-test-active')
+    },
 }
 
 export default meta
@@ -28,5 +31,22 @@ export const Loading: Story = {
                 story: 'Button is disabled while the real task list is loading, regardless of perf-test state.',
             },
         },
+    },
+}
+
+export const RunningTest: Story = {
+    args: {
+        isLoading: false,
+    },
+    parameters: {
+        docs: {
+            description: {
+                story: 'Clicking the button generates 10,000 fake tasks rendered through RecycleScroller.',
+            },
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const button = canvasElement.querySelector<HTMLButtonElement>('[data-test="perf-test-btn"]')
+        button?.click()
     },
 }
