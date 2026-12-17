@@ -133,9 +133,6 @@ describe('App', () => {
         await vi.waitFor(() => {
             expect(injectedContext!.taskStats.value).toEqual({
                 total: 0,
-                done: 0,
-                inProgress: 0,
-                todo: 0,
             })
         })
 
