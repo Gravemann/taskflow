@@ -2,32 +2,44 @@ import { useTasksSocket } from '@/composables/useTasksSocket'
 import { useTasksActions } from './useTasksActions'
 import { useTasksCore } from './useTasksCore'
 import { useTasksUI } from './useTasksUI'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useLists } from '@/entities/list'
+import { useTags } from '@/entities/tag'
 
 export function useTasks() {
     const boardId = ref(1)
 
-    const { lists } = useLists(boardId)
-
-    const listIds = computed(() => lists.value.map((l) => l.id))
-
+    const { lists, listIds, addList, updateList, deleteList, isCreatingList, isDeletingList, isUpdatingList, deletingListId } = useLists(boardId)
     const { tasks, error, isLoading, isError } = useTasksCore(listIds)
-    const { taskStats, allTasksDone } = useTasksUI(tasks, lists)
+    const { taskStats } = useTasksUI(tasks)
     const { isConnected } = useTasksSocket()
-    const { addTask, onDelete, moveToDone } = useTasksActions(tasks, lists, isConnected)
+    const { addTask, updateTask, onDelete, deleteTasksByListId, reorderTask, moveToDone } = useTasksActions(tasks, lists, isConnected)
+    const { tags, addTag, updateTag, deleteTag } = useTags(boardId)
 
     return {
-        tasks,
         lists,
+        addList,
+        updateList,
+        deleteList,
+        isCreatingList,
+        isDeletingList,
+        isUpdatingList,
+        deletingListId,
+        tasks,
         error,
         isLoading,
         isError,
         isConnected,
         taskStats,
-        allTasksDone,
         addTask,
+        updateTask,
         onDelete,
-        moveToDone
+        reorderTask,
+        deleteTasksByListId,
+        moveToDone,
+        tags,
+        addTag,
+        updateTag,
+        deleteTag
     }
 }

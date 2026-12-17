@@ -13,24 +13,45 @@ export function useLists(boardId: Ref<number>) {
 
     const lists = computed(() => data.value ?? [])
 
-    const createList = useMutation({
+    const createListMutation = useMutation({
         mutationFn: (title: string) =>
-            api.post<List>('/lists', { boardId: boardId.value, title, order: lists.value.length })
-                .then((res) => res.data),
+            api.post<List>('/lists', { 
+                boardId: boardId.value, 
+                title, 
+                order: lists.value.length,
+                isDoneColumn: false
+            }) . then((res) => res.data),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lists', boardId] })
     })
 
-    const updateList = useMutation({
+    const updateListMutation = useMutation({
         mutationFn: ({ id, title }: { id: number, title: string }) =>
             api.patch<List>(`/lists/${id}`, { title }).then((res) => res.data),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lists', boardId] })
     })
 
 
-    const deleteList = useMutation({
+    const deleteListMutation = useMutation({
         mutationFn: (id: number) => api.delete<List>(`/lists/${id}`),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lists', boardId] })
     })
 
-    return { lists, isLoading, isError, createList, updateList, deleteList }
+    const listIds = computed(() => lists.value.map((l) => l.id))
+    const deletingListId = computed<number | null>(() => 
+        deleteListMutation.isPending.value ? (deleteListMutation.variables.value ?? null) : null
+    )
+
+    function addList(title: string) {
+        createListMutation.mutate(title)
+    }
+
+    function updateList(id: number, title: string) {
+        updateListMutation.mutate({ id, title })
+    }
+
+    function deleteList(id: number) {
+        deleteListMutation.mutate(id)
+    }
+
+    return { lists, listIds, isLoading, isError, updateList, deleteList, addList, isCreatingList: createListMutation.isPending, isDeletingList: deleteListMutation.isPending, isUpdatingList: updateListMutation.isPending, deletingListId }
 }
