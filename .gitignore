@@ -54,3 +54,14 @@ e2e/.auth/
 
 *storybook.log
 storybook-static
+
+.eslintcache
+
+# Test output / scratch files
+test-output.json
+tmp-cov/
+components-stories-tree.txt
+
+# Cypress
+/cypress/videos/
+/cypress/screenshots/
