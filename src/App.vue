@@ -6,29 +6,56 @@ import { useAuthStore } from '@/stores/useAuthStore'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useLocalStorage } from '@vueuse/core'
+import BaseButton from './components/BaseButton.vue'
 
 const {
     tasks,
     lists,
+    tags,
+    addList,
+    updateList,
+    deleteList,
+    isCreatingList,
+    isDeletingList,
+    isUpdatingList,
+    deletingListId,
     isLoading,
     isConnected,
     taskStats,
-    allTasksDone,
     addTask,
+    updateTask,
     moveToDone,
     onDelete,
+    deleteTasksByListId,
+    reorderTask,
+    addTag,
+    updateTag,
+    deleteTag
 } = useTasks()
 
 provide(TasksKey, {
     tasks: readonly(tasks),
     lists: readonly(lists),
+    tags: readonly(tags),
     isLoading: readonly(isLoading),
     isConnected: readonly(isConnected),
     taskStats,
-    allTasksDone,
+    addList,
+    updateList,
+    deleteList,
+    isCreatingList,
+    isDeletingList,
+    isUpdatingList,
+    deletingListId,
     addTask,
+    updateTask,
     moveToDone,
     onDelete,
+    deleteTasksByListId,
+    reorderTask,
+    addTag,
+    updateTag,
+    deleteTag
 })
 
 const router = useRouter()
@@ -64,7 +91,7 @@ watch(locale, (newLocale) => {
                 <option value="ru">RU</option>
             </select>
 
-            <button class="btn-logout" data-test="logout-button" @click="handleLogout">
+            <BaseButton type="button" variant="ghost" size="sm" data-test="logout-button" @click="handleLogout">
                 {{ t('app.logout') }}
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -81,7 +108,7 @@ watch(locale, (newLocale) => {
                     <polyline points="16 17 21 12 16 7" />
                     <line x1="21" y1="12" x2="9" y2="12" />
                 </svg>
-            </button>
+            </BaseButton>
         </header>
 
         <main class="app-content">
@@ -92,9 +119,11 @@ watch(locale, (newLocale) => {
 
 <style scoped>
 .task-column {
-    max-width: 400px;
+    width: 100%;
+    max-width: 1400px;
     margin: 0 auto;
     padding: 20px;
+    box-sizing: border-box;
     font-family:
         system-ui,
         -apple-system,
@@ -158,27 +187,6 @@ watch(locale, (newLocale) => {
 .locale-select:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
-}
-
-.btn-logout {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: transparent;
-    border: 1px solid #dde1e5;
-    border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #6c757d;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.btn-logout:hover {
-    background-color: #fff0f1;
-    border-color: #f5c2c7;
-    color: #dc3545;
 }
 
 .app-content {

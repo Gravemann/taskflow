@@ -14,7 +14,7 @@ onErrorCaptured((err) => {
     <div class="error-boundary">
         <slot v-if="hasError" name="fallback">
             <div class="boundary-fallback" data-test="default-error-boundary">
-                ⚠️Render failed
+                ⚠️{{ $t('common.renderFailed') }}
             </div>
         </slot>
         
