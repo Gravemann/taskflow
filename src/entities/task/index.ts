@@ -1,4 +1,6 @@
 export type { Task, TaskPriority } from './model/task'
+export { TASK_PRIORITIES } from './model/task'
 export { useTasks } from './model/useTasks'
 export { default as TaskCard } from './ui/TaskCard.vue'
-export { default as TaskStatsPanel } from './ui/TaskStatsPanel.vue'
+export { default as TaskForm } from './ui/TaskForm.vue'
+export { default as TaskFilterBar } from './ui/TaskFilterBar.vue'
