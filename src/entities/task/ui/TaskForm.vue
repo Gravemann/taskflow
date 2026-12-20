@@ -365,6 +365,10 @@ onMounted(() => {
     color: #1d4ed8;
 }
 
+.tag-picker-trigger--has-tags:hover:not(:disabled) {
+    color: #ffffff;
+}
+
 .tag-picker-trigger__icon {
     font-weight: 700;
     opacity: 0.7;
