@@ -13,33 +13,33 @@ import type { TaskPriority } from '@/entities/task'
 import { TaskFilterBar } from '@/entities/task'
 import { TagsView } from '@/entities/tag'
 
-const { 
-        tasks,
-        lists,
-        tags,
-        addList,
-        updateList,
-        deleteList,
-        isCreatingList,
-        isDeletingList,
-        isUpdatingList,
-        isLoading,
-        taskStats,
-        moveToDone,
-        addTask,
-        updateTask,
-        onDelete,
-        deleteTasksByListId,
-        deletingListId,
-        reorderTask,
-        addTag,
-        updateTag,
-        deleteTag
-     } = useTasksContext()
+const {
+    tasks,
+    lists,
+    tags,
+    addList,
+    updateList,
+    deleteList,
+    isCreatingList,
+    isDeletingList,
+    isUpdatingList,
+    isLoading,
+    taskStats,
+    moveToDone,
+    addTask,
+    updateTask,
+    onDelete,
+    deleteTasksByListId,
+    deletingListId,
+    reorderTask,
+    addTag,
+    updateTag,
+    deleteTag,
+} = useTasksContext()
 
 const { isModalOpen, open: openModal, close: closeModal } = useModal()
 
-const sortedLists = computed(() => 
+const sortedLists = computed(() =>
     [...lists.value].sort((a, b) => {
         if (a.isDoneColumn && !b.isDoneColumn) return 1
         if (!a.isDoneColumn && b.isDoneColumn) return -1
@@ -53,10 +53,10 @@ const TaskAnalytics = defineAsyncComponent(() => import('@/components/TaskAnalyt
 
 const router = useRouter()
 
-const PRIORITY_ORDER: Record<TaskPriority , number> = {
+const PRIORITY_ORDER: Record<TaskPriority, number> = {
     low: 0,
     medium: 1,
-    high: 2
+    high: 2,
 }
 
 const priorityFilter = ref<TaskPriority[]>([])
@@ -85,10 +85,12 @@ const filteredAndSortedTasks = computed(() => {
     return result
 })
 
-const isFilterActive = computed(() =>
-    searchQuery.value.trim() !== '' || priorityFilter.value.length > 0 || prioritySort.value !== 'none'
+const isFilterActive = computed(
+    () =>
+        searchQuery.value.trim() !== '' ||
+        priorityFilter.value.length > 0 ||
+        prioritySort.value !== 'none'
 )
-
 const isTagsModalOpen = ref(false)
 
 const usageCountByTagId = computed<Record<number, number>>(() => {
@@ -137,7 +139,6 @@ function handleDeleteTag(tagId: number) {
 
     deleteTag(tagId)
 }
-
 </script>
 
 <template>
@@ -149,14 +150,17 @@ function handleDeleteTag(tagId: number) {
         </span>
 
         <div v-if="!perfValue" class="board-header__actions">
-            <BaseButton variant="outline" data-test="trigger-modal-tags" @click="isTagsModalOpen = true">
+            <BaseButton
+                variant="outline"
+                data-test="trigger-modal-tags"
+                @click="isTagsModalOpen = true"
+            >
                 {{ $t('tags.manageTitle') }}
             </BaseButton>
             <BaseButton variant="outline" data-test="trigger-modal-button" @click="openModal">
                 {{ $t('tasks.openModal') }}
             </BaseButton>
         </div>
-
     </div>
 
     <TaskFilterBar
@@ -190,12 +194,18 @@ function handleDeleteTag(tagId: number) {
                 />
 
                 <template #fallback>
-                    <div class="list-column-error" data-test="column-error">⚠️{{ $t('lists.columnRenderFailed') }}</div>
+                    <div class="list-column-error" data-test="column-error">
+                        ⚠️{{ $t('lists.columnRenderFailed') }}
+                    </div>
                 </template>
             </ErrorBoundary>
         </TransitionGroup>
 
-        <div v-if="isCreatingList || isUpdatingList" class="column-skeleton" data-test="column-skeleton"></div>
+        <div
+            v-if="isCreatingList || isUpdatingList"
+            class="column-skeleton"
+            data-test="column-skeleton"
+        ></div>
 
         <div class="add-list-column">
             <BaseButton
@@ -209,11 +219,18 @@ function handleDeleteTag(tagId: number) {
                 + {{ $t('lists.addList') }}
             </BaseButton>
 
-            <ListForm v-else :existing-titles="lists.map(l => l.title)" @submit="handleAddList" @cancel="isListFormOpen = false" />
+            <ListForm
+                v-else
+                :existing-titles="lists.map((l) => l.title)"
+                @submit="handleAddList"
+                @cancel="isListFormOpen = false"
+            />
         </div>
     </div>
 
-    <p v-else-if="isLoading" class="loading-text" data-test="loading-text">{{ $t('tasks.loading') }}</p>
+    <p v-else-if="isLoading" class="loading-text" data-test="loading-text">
+        {{ $t('tasks.loading') }}
+    </p>
 
     <BaseModal :is-open="isModalOpen" @close="closeModal">
         <template #header>
@@ -332,7 +349,9 @@ function handleDeleteTag(tagId: number) {
 }
 
 .board-list-leave-active {
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    transition:
+        opacity 0.18s ease,
+        transform 0.18s ease;
 }
 
 .board-list-leave-to {
@@ -421,12 +440,7 @@ function handleDeleteTag(tagId: number) {
     height: 650px;
     max-height: 70vh;
     border-radius: 10px;
-    background: linear-gradient(
-        90deg,
-        #f1f5f9 0%,
-        #e2e8f0 50%,
-        #f1f5f9 100%
-    );
+    background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite linear;
     box-sizing: border-box;

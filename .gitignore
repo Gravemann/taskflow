@@ -17,8 +17,12 @@ coverage
 # Environment variables
 .env.local
 .env.*.local
+.env
+.env.development
 project_context.txt
 build_context.ps1
+project_context.txt
+context_ts-migration.txt
 
 # Editor directories and files
 .vscode/*
