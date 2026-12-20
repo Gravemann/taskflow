@@ -57,14 +57,17 @@ const isThisListDeleting = computed(() => props.deletingListId === props.list.id
 function handleAddTask(title: string, priority: TaskPriority, tagIds: number[]) {
     emit('add-task', title, priority, props.list.id, tagIds)
     isFormOpen.value = false
+    scrollToBottom()
 }
 
 async function scrollToBottom() {
     await nextTick()
     const el = taskListRef.value
-    if (el) {
+    if (!el) return
+
+    setTimeout(() => {
         el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
-    }
+    }, 260)
 }
 
 function handleUpdateTask(id: number, title: string, priority: TaskPriority, tagIds: number[]) {
@@ -159,11 +162,8 @@ watch(
     }
 )
 
-watch(listTasks, (newTasks, oldTasks) => {
+watch(listTasks, (newTasks) => {
     localTasks.value = [...newTasks]
-    if (newTasks.length > oldTasks.length) {
-        scrollToBottom()
-    }
 })
 </script>
 
@@ -268,7 +268,12 @@ watch(listTasks, (newTasks, oldTasks) => {
             >
                 <div class="delete-confirmation">
                     <p class="delete-confirmation__text">
-                        {{ $t('lists.deleteConfirm', { title: list.title, count: listTasks.length }) }}
+                        {{
+                            $t('lists.deleteConfirm', {
+                                title: list.title,
+                                count: listTasks.length,
+                            })
+                        }}
                     </p>
                     <div class="delete-confirmation__buttons">
                         <BaseButton
