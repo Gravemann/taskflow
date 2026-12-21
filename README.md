@@ -70,7 +70,7 @@ Being upfront about what's not finished, mostly because I made conscious calls n
 ## Running it locally
 
 ```bash
-git clone git@github.com:Gravemann/taskflow.git
+git clone git@github.com:t-golubev/taskflow.git
 cd taskflow
 npm install
 npm run dev
