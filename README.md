@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/screenshots/hero-banner.jpeg" alt="TaskFlow" width="800">
+</p>
+
 # TaskFlow
 
 Trello-style task manager built while working through a Vue.js curriculum from scratch. Started as a flat to-do list, grew into a proper Board → List → Task structure with drag-and-drop, tags, filtering and a full TypeScript migration along the way.
@@ -8,11 +12,11 @@ No backend of its own — runs against `json-server` as a mock API, which was en
 
 | Board (EN)                                                         | Add list form                                        |
 | ------------------------------------------------------------------ | ---------------------------------------------------- |
-| ![Board overview, English](docs/screenshots/board-overview-en.jpg) | ![Add list form](docs/screenshots/add-list-form.jpg) |
+| ![Board overview, English](docs/screenshots/board-overview-en.png) | ![Add list form](docs/screenshots/add-list-form.png) |
 
 | Tag picker                                                      | Manage tags                                                  |
 | --------------------------------------------------------------- | ------------------------------------------------------------ |
-| ![Tag picker in edit form](docs/screenshots/task-edit-tags.jpg) | ![Manage tags modal](docs/screenshots/manage-tags-modal.jpg) |
+| ![Tag picker in edit form](docs/screenshots/task-edit-tags.png) | ![Manage tags modal](docs/screenshots/manage-tags-modal.png) |
 
 ## Stack
 
